@@ -1,5 +1,5 @@
 {
-  "source": "Escultista · 312 entradas públicas",
+  "source": "Microrealidades · estructura editorial sin contenido precargado",
   "migrations": [
     "202610280001_create_evaluaciones_pdf_bucket.sql",
     "202610290001_session_resumption_and_security_indexes.sql",
@@ -12,7 +12,6 @@
     "202611250005_editorial_workflow.sql",
     "202611280001_publications_archive.sql"
   ],
-  "posts": 312,
-  "schema_sha256": "9a972848acac3bd3e6d56ca166a67042a691a4f3d3203a5ac35c8a97d4f97e67",
-  "import_sha256": "d6e8609553c3691a30962540145f8a1b5e6a6390df001e86f2f61fd4d5b5944a"
+  "seeded_posts": 0,
+  "schema_sha256": "c955da1135ef828857219836d5583992565097aa16da4fe695c1ab182dc7fb8b"
 }

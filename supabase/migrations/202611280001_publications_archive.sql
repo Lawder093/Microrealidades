@@ -1,10 +1,10 @@
--- Extensión aditiva para el archivo de Escultista. No modifica Microtalento.
+-- Extensión aditiva para el formato editorial de Microrealidades. No modifica Microtalento.
 begin;
 alter table public.blog_posts add column if not exists categories text[] not null default '{}';
 alter table public.blog_posts add column if not exists body_format text not null default 'text' check(body_format in ('text','html'));
 alter table public.blog_posts add column if not exists cover_image_url text check(cover_image_url is null or (length(cover_image_url)<=2000 and cover_image_url ~ '^https://[^[:space:]]+$'));
 alter table public.blog_posts add column if not exists import_key text unique;
--- El archivo original contiene un slug de 191 caracteres, un resumen de 467 y un cuerpo de 85 KB.
+-- Límites amplios para artículos extensos; la instalación no crea publicaciones.
 alter table public.blog_posts drop constraint if exists blog_posts_slug_check;
 alter table public.blog_posts add constraint blog_posts_slug_check check(length(slug) between 1 and 240 and slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$');
 alter table public.blog_posts drop constraint if exists blog_posts_excerpt_check;

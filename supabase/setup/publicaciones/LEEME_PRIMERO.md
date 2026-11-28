@@ -1,37 +1,26 @@
 # Supabase pendiente — Microrealidades / Publicaciones
 
-Trabajar en el proyecto de Supabase de **Microrealidades**. No ejecutar estos archivos en Escultista.
+El blog reutiliza el formato de Escultista: tarjetas, buscador, filtros, ordenación, carga progresiva y lectura de artículos. El contenido queda libre para publicaciones propias de Microrealidades. Este paquete no contiene entradas, imágenes ni información de Escultista.
 
-El commit anterior (`b200a95`, demo pública e imagen de Inicio) no agregó SQL. Seguían pendientes las migraciones de MicroID, instituciones, MicroAdmin y gestor editorial del sprint anterior. Este paquete reúne esas migraciones y la ampliación del archivo editorial de este cambio.
+## Pasos en Supabase
 
-## Lo que debes hacer, en orden
+Trabajar en el proyecto de **Microrealidades**:
 
-1. En Supabase abre **SQL Editor → New query**. Abre `01_INSTALAR_PENDIENTES.sql`, copia **todo su contenido** y ejecútalo. No pegues el nombre ni la ruta del archivo. Instala los permisos, instituciones, módulos, panel administrativo, blog y almacenamiento privado. Requiere las tablas históricas de Microtalento; si faltan se detiene antes de hacer cambios.
-2. Registra y confirma tu cuenta desde `/registro`, si aún no existe. Abre `02_ASIGNAR_MI_CUENTA.sql` y reemplaza **solo** `TU_CORREO_AQUI` por el correo de esa cuenta. Pega y ejecuta el archivo completo. Te asigna el panel del propietario; no asigna ese rol a nuevos registros.
-3. Abre y ejecuta completo `03_IMPORTAR_312_PUBLICACIONES.sql`. Publica las **312 entradas públicas** de Escultista con sus autorías, fechas, categorías, etiquetas, contenido y portadas. No modifica Escultista. Repetirlo no duplica entradas ni sobrescribe ediciones o publicaciones retiradas en Microrealidades. Si encuentra una ruta ya ocupada por otra entrada, revierte la importación y muestra el conflicto para revisarlo.
-4. Ejecuta `04_COMPROBAR.sql`. Debes ver 312 entradas importadas, tu correo como propietario, RLS activo y los dos buckets con `public = false`. Conserva los conteos de baterías y aplicaciones para compararlos con los anteriores.
+1. En **SQL Editor → New query**, pega y ejecuta el contenido completo de `01_INSTALAR_PENDIENTES.sql`. Reúne los pendientes de MicroID, instituciones, MicroAdmin, permisos, almacenamiento privado y estructura editorial. Requiere las tablas históricas de Microtalento. Conserva los datos existentes y no agrega artículos.
+2. Registra y confirma tu cuenta desde `/registro`, si aún no existe. En `02_ASIGNAR_MI_CUENTA.sql` cambia únicamente `TU_CORREO_AQUI` por tu correo. Pega y ejecuta el archivo completo para habilitar tu panel de propietario.
+3. Ejecuta `03_COMPROBAR.sql`. Revisa tu cuenta, RLS y los dos buckets con `public = false`. Un blog nuevo debe tener cero publicaciones; si ya tenías artículos propios, se conservan.
 
-No necesitas ejecutar otra vez cada migración individual: el archivo 01 ya las reúne, en orden, dentro de una transacción. Se verificó que admite repetición. Antes de intervenir la base que uses con personas reales, conserva su respaldo habitual.
+Copia el **contenido de los archivos**, no sus rutas. El commit de la demo pública anterior (`b200a95`) no necesitaba SQL; el archivo 01 reúne los pendientes del sprint del ecosistema y del formato editorial.
 
-## Ajustes fuera de SQL
+El antiguo `03_IMPORTAR_312_PUBLICACIONES.sql` fue retirado: no debes ejecutarlo. Si llegaste a ejecutarlo antes de esta corrección, `04_RETIRAR_COPIA_ANTERIOR.sql` elimina únicamente entradas identificadas como aquella copia de Escultista. Conserva las publicaciones propias y no cambia usuarios, evaluaciones ni reportes. No es necesario usarlo si no hiciste la importación.
 
-- Vercel → proyecto Microrealidades → Settings → Environment Variables: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` deben pertenecer al mismo proyecto de Supabase. `SUPABASE_SECRET_KEY` (o `SUPABASE_SERVICE_ROLE_KEY`) es privada y solo va en servidor. No copies llaves de Escultista. `NEXT_PUBLIC_SITE_URL` debe ser `https://microrealidades-4iw3.vercel.app` o tu dominio definitivo.
-- Supabase → Authentication → URL Configuration: Site URL = el dominio de Microrealidades. Agrega `https://microrealidades-4iw3.vercel.app/auth/confirm**` y las rutas de retorno de ese dominio a Redirect URLs (si usas otro dominio, reemplázalo). El flujo de recuperación actual vuelve a `/micro-id/recuperar`; las invitaciones a `/micro-id/invitacion`.
-- Si cambias variables en Vercel, vuelve a desplegar. Si solo ejecutas SQL, actualiza la página; el archivo ya notifica la recarga del esquema.
-- No hay llaves nuevas para este cambio. No hagas públicos los buckets `evaluaciones-pdf` ni `microrealidades-editorial`.
+## Configuración y pruebas
 
-## Pruebas para la noche
+- Vercel: las variables `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y la llave privada `SUPABASE_SECRET_KEY` (o `SUPABASE_SERVICE_ROLE_KEY`) deben corresponder al mismo proyecto de Microrealidades. No hay llaves nuevas.
+- `NEXT_PUBLIC_SITE_URL`: `https://microrealidades-4iw3.vercel.app` o tu dominio definitivo. En Supabase Authentication configura ese Site URL y permite los retornos `/auth/confirm**`, `/micro-id/recuperar` y `/micro-id/invitacion` de ese dominio.
+- Si cambias variables, vuelve a desplegar. Si solo ejecutas SQL, actualiza la página. Los buckets de PDFs y portadas deben permanecer privados.
+- En `/publicaciones/gestor`, crea un borrador propio, previsualízalo y publícalo. Comprueba desde una ventana sin sesión que aparece en `/publicaciones`; prueba búsqueda, filtros, ordenación, edición, destacado y retirada.
+- En móvil (390 px), comprueba menú, filtros y lectura sin desplazamiento horizontal. Una cuenta registrada normal no obtiene permisos editoriales automáticamente.
+- Para la regresión de Microtalento, usa datos ficticios: crear batería, generar liga, completar evaluación y descargar su PDF.
 
-- Sin sesión: Inicio → Publicaciones; buscar por título o autor, filtrar categoría/etiqueta, ordenar y cargar más entradas. Abrir un artículo, revisar imágenes, tablas, enlaces y volver al archivo.
-- En teléfono (aprox. 390 px): abrir menú, entrar a Publicaciones y repetir la lectura sin desbordamiento horizontal.
-- Con tu cuenta: `/publicaciones/gestor`; crear un borrador, previsualizarlo, publicarlo, destacarlo, editarlo y retirarlo. Verificar cada cambio en una ventana sin sesión.
-- Con una cuenta normal: intentar entrar al gestor. No debe obtener acceso editorial por registrarse ni por modificar su perfil.
-- MicroHub/Microtalento: ingresar, generar una batería y un enlace ficticio, completar una aplicación de prueba y revisar su PDF. Las migraciones no eliminan baterías, sesiones ni reportes históricos.
-
-## Alcance de la copia
-
-Las entradas son una copia independiente y editable en Microrealidades; no es una sincronización automática con Escultista. Las 277 portadas y las imágenes internas conservan sus URLs públicas del almacenamiento de Escultista. Las nuevas portadas que subas desde Microrealidades usan su propio bucket privado. Los enlaces entre entradas que se identificaron en el archivo se adaptaron a `/publicaciones/...`. Ocho imágenes internas ya eran inaccesibles en la fuente (403); en su lugar se muestra una nota de archivo para evitar imágenes rotas. Las rutas y artículos afectados están en `content/escultista/recursos-pendientes.json`, por si deseas recuperar esos originales después. Las 277 referencias de portada están disponibles.
-
-La implementación conserva un solo botón Publicaciones en el navbar y las rutas `/publicaciones`, `/publicaciones/[slug]`, `/publicaciones/gestor` y perfiles de autor. `/blog` y `/blog/[slug]` mantienen sus redirecciones existentes.
-
-Para regenerar los SQL tras modificar el archivo fuente: `npm run blog:sql`.
+Para regenerar los SQL de estructura: `npm run blog:sql`. Este comando no importa contenido ni se conecta a Supabase.

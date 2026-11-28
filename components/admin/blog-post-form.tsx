@@ -222,7 +222,7 @@ export function BlogPostForm({
             />
             <span>
               {format === "html"
-                ? "Formato de las entradas importadas: conserva títulos, enlaces, imágenes y tablas. Scripts y estilos se eliminan al mostrarlo."
+                ? "Conserva títulos, enlaces, imágenes y tablas. Scripts y estilos se eliminan al mostrarlo."
                 : "Separa los párrafos con una línea en blanco. Puedes escribir o pegar tu texto editorial."}
             </span>
           </label>

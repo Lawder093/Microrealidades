@@ -1,6 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 
-/** Conserva el formato editorial de Escultista sin permitir scripts, estilos ni formularios. */
+/** Conserva el formato editorial sin permitir scripts, estilos ni formularios. */
 export function sanitizeBlogHtml(body: string): string {
   return sanitizeHtml(body, {
     allowedTags: [

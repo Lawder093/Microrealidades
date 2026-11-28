@@ -86,11 +86,9 @@ test("imported HTML preserves article structure and removes executable markup, C
   );
 });
 
-test("the complete SQL package is repeatable, imports 312 articles and never overwrites an edited or withdrawn article", async () => {
+test("the schema package creates no articles and preserves original publications when reapplied", async () => {
   const db = await database();
   try {
-    const before = (await db.query("select count(*)::int n from baterias"))
-      .rows[0].n;
     const schema = await readFile(
       new URL(
         "../supabase/setup/publicaciones/01_INSTALAR_PENDIENTES.sql",
@@ -98,67 +96,21 @@ test("the complete SQL package is repeatable, imports 312 articles and never ove
       ),
       "utf8",
     );
-    const seed = await readFile(
-      new URL(
-        "../supabase/setup/publicaciones/03_IMPORTAR_312_PUBLICACIONES.sql",
-        import.meta.url,
-      ),
-      "utf8",
+    await db.exec(schema);
+    assert.equal(
+      (await db.query("select count(*)::int n from blog_posts")).rows[0].n,
+      0,
     );
-    await db.exec(schema);
-    await db.exec(schema);
-    await db.exec(seed);
-    const row = (
-      await db.query(
-        "select id from blog_posts where import_key like 'escultista:%' order by slug limit 1",
+    const post = (
+      await asUser(db, ids.root, (tx) =>
+        tx.query(
+          "insert into blog_posts(slug,title,excerpt,body,category,categories,author_name,is_published,review_status,published_at) values('articulo-propio-qa','Artículo propio ficticio','Resumen ficticio','Texto propio ficticio','Psicología',array['Psicología'],'Microrealidades QA',true,'published',now()) returning id",
+        ),
       )
     ).rows[0];
-    await asUser(db, ids.root, (tx) =>
-      tx.query(
-        "update blog_posts set body='Edición ficticia preservada',is_published=false,review_status='withdrawn',published_at=null where id=$1",
-        [row.id],
-      ),
-    );
-    await db.exec(seed);
-    assert.equal(
-      (
-        await db.query(
-          "select count(*)::int n from blog_posts where import_key like 'escultista:%'",
-        )
-      ).rows[0].n,
-      312,
-    );
-    assert.equal(
-      (
-        await db.query("select body,is_published from blog_posts where id=$1", [
-          row.id,
-        ])
-      ).rows[0].body,
-      "Edición ficticia preservada",
-    );
-    assert.equal(
-      (
-        await db.query("select is_published from blog_posts where id=$1", [
-          row.id,
-        ])
-      ).rows[0].is_published,
-      false,
-    );
-    await db.transaction(async (tx) => {
-      await tx.exec("set local role anon");
-      assert.equal(
-        (
-          await tx.query(
-            "select id,categories,cover_image_url,body_format from blog_posts",
-          )
-        ).rows.length,
-        311,
-      );
-    });
-    assert.equal(
-      (await db.query("select count(*)::int n from baterias")).rows[0].n,
-      before,
-    );
+    await db.exec(schema);
+    const rows = (await db.query("select id,body from blog_posts")).rows;
+    assert.deepEqual(rows, [{ id: post.id, body: "Texto propio ficticio" }]);
     assert.equal(
       (
         await db.query(
@@ -166,6 +118,42 @@ test("the complete SQL package is repeatable, imports 312 articles and never ove
         )
       ).rows[0].public,
       false,
+    );
+  } finally {
+    await db.close();
+  }
+});
+
+test("optional removal targets the old copy and preserves original articles and other imports", async () => {
+  const db = await database();
+  try {
+    const cleanup = await readFile(
+      new URL(
+        "../supabase/setup/publicaciones/04_RETIRAR_COPIA_ANTERIOR.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const insert =
+      "insert into blog_posts(slug,title,excerpt,body,category,author_name,import_key,source_url) values($1,'Artículo ficticio','Resumen ficticio','Texto ficticio','Psicología','QA',$2,$3)";
+    await db.query(insert, ["propio-qa", null, null]);
+    await db.query(insert, [
+      "otra-fuente-qa",
+      "otra:qa",
+      "https://example.invalid/article",
+    ]);
+    await db.query(insert, [
+      "copia-antigua-qa",
+      "escultista:qa",
+      "https://www.escultista.org/qa",
+    ]);
+    await db.exec(cleanup);
+    await db.exec(cleanup);
+    assert.deepEqual(
+      (await db.query("select slug from blog_posts order by slug")).rows.map(
+        (row) => row.slug,
+      ),
+      ["otra-fuente-qa", "propio-qa"],
     );
   } finally {
     await db.close();
