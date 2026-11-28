@@ -53,7 +53,9 @@ export default async function AuthorPage({
       </section>
       <section className="publication-section">
         <div className="publication-list">
-          <PublicationCards posts={result.posts} offset={(page - 1) * 12} />
+          <div className="publication-archive-grid">
+            <PublicationCards posts={result.posts} offset={(page - 1) * 12} />
+          </div>
           {!result.posts.length && <p>No hay publicaciones disponibles.</p>}
           <nav className="blog-pagination" aria-label="Paginación">
             {page > 1 && (

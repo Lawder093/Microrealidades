@@ -244,6 +244,13 @@ export async function evaluationGateway(port = 4881) {
         );
       }
       const where = filters.length ? ` where ${filters.join(" and ")}` : "";
+      // PostgREST transforma los arreglos JSON de columnas text[]; el transporte QA debe hacer lo mismo.
+      const columnValue = (key, value) =>
+        path === "blog_posts" &&
+        ["tags", "categories"].includes(key) &&
+        Array.isArray(value)
+          ? `array[${value.map((entry) => add(entry)).join(",")}]::text[]`
+          : add(value);
       let sql;
       if (req.method === "GET") {
         sql = `select ${projection(url.searchParams.get("select") ?? "*")} from public.${table} t${where}`;
@@ -259,7 +266,7 @@ export async function evaluationGateway(port = 4881) {
         sql += ` limit ${Math.min(10000, Number(url.searchParams.get("limit")) || 1000)} offset ${Math.max(0, Number(url.searchParams.get("offset")) || 0)}`;
       } else if (req.method === "POST") {
         const columns = Object.keys(input);
-        sql = `insert into public.${table} as t(${columns.map(quote).join(",")})values(${columns.map((k) => add(input[k])).join(",")})`;
+        sql = `insert into public.${table} as t(${columns.map(quote).join(",")})values(${columns.map((k) => columnValue(k, input[k])).join(",")})`;
         if (String(req.headers.prefer).includes("merge-duplicates"))
           sql += ` on conflict(id)do update set ${columns
             .filter((k) => k !== "id")
@@ -268,7 +275,7 @@ export async function evaluationGateway(port = 4881) {
         sql += " returning *";
       } else if (req.method === "PATCH") {
         sql = `update public.${table} t set ${Object.entries(input)
-          .map(([key, value]) => `${quote(key)}=${add(value)}`)
+          .map(([key, value]) => `${quote(key)}=${columnValue(key, value)}`)
           .join(",")}${where} returning *`;
       } else throw new Error("Unsupported QA method");
       const result = await execute(req.headers, (tx) => tx.query(sql, params));

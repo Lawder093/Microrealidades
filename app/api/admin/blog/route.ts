@@ -52,6 +52,7 @@ async function save(request: Request, editing: boolean): Promise<Response> {
     if (current?.is_archived) throw new BlogValidationError("Restaura la entrada antes de editarla.");
     if (current && form.get("updated_at") !== current.updated_at) return json({ error: "La entrada cambió en otra pestaña. Recárgala antes de guardar." }, 409);
     const file = form.get("coverImage");
+    let coverExternal = current?.cover_image_url ?? null;
     let coverPath = current?.cover_image_path ?? null;
     if (file instanceof File && file.size > 0) {
       if (file.size > MAX_BLOG_IMAGE_SIZE) throw new BlogValidationError("La portada debe pesar hasta 5 MB.");
@@ -60,13 +61,13 @@ async function save(request: Request, editing: boolean): Promise<Response> {
       uploadedPath = `covers/${crypto.randomUUID()}.${extension}`;
       try { await supabaseStorageUpload(`${BLOG_IMAGE_BUCKET}/${uploadedPath}`, bytes, file.type, false); }
       catch { throw new BlogValidationError("No se pudo subir la portada. Comprueba que el almacenamiento editorial esté instalado e inténtalo de nuevo."); }
-      coverPath = uploadedPath;
-    } else if (form.get("removeCover") === "true") { coverPath = null; }
+      coverPath = uploadedPath; coverExternal = null;
+    } else if (form.get("removeCover") === "true") { coverPath = null; coverExternal = null; }
     const isPublished = publish === "true";
     const canPublish = await identityRpc<boolean>(token,"micro_has_editorial",{p_permission:"publish"});
     if (isPublished && !canPublish) throw new AccessError("Envía el artículo a revisión para que lo publique un editor.");
     if (current && !canPublish && current.author_user_id !== user.id) throw new AccessError("La entrada pertenece a otra persona.");
-    const record = { ...input, review_status: isPublished ? "published" : "draft", featured: isPublished && (current?.featured ?? false), cover_image_path: coverPath, is_published: isPublished, published_at: isPublished ? current?.published_at ?? new Date().toISOString() : null, updated_by: user.id };
+    const record = { ...input, review_status: isPublished ? "published" : "draft", featured: isPublished && (current?.featured ?? false), cover_image_path: coverPath, cover_image_url: coverExternal, is_published: isPublished, published_at: isPublished ? current?.published_at ?? new Date().toISOString() : null, updated_by: user.id };
     // El updated_at en el filtro evita sobrescribir una edición concurrente.
     const path = editing ? `blog_posts?id=eq.${id}&updated_at=eq.${encodeURIComponent(current!.updated_at)}` : "blog_posts";
     const posts = await identityRest<BlogPost[]>(token,path, { method: editing ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(editing ? record : { ...record, created_by: user.id, author_user_id: user.id }) });
