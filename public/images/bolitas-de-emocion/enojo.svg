@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <title>Bolita de enojo</title>
+  <desc>Ilustración SVG original y provisional de Microrealidades: pigmento de acuarela y trazos de tinta.</desc>
+  <defs>
+    <radialGradient id="pigment" cx=".34" cy=".27" r=".8"><stop stop-color="#D66B70" stop-opacity=".46"/><stop offset=".62" stop-color="#D66B70" stop-opacity=".8"/><stop offset="1" stop-color="#D66B70" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="bloom"><stop stop-color="#FFF9F2" stop-opacity=".75"/><stop offset="1" stop-color="#FFF9F2" stop-opacity="0"/></radialGradient>
+    <filter id="water" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".023" numOctaves="3" seed="41" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="42" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="soft-light"/></filter>
+  </defs>
+  <ellipse cx="181" cy="310" rx="69" ry="7" fill="#342B35" opacity=".055"/>
+  <g stroke="#342B35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M83 180Q48 185 61 216l17-7M276 180Q310 185 300 216l-18-7"/><path d="M148 270Q139 298 115 297M213 270Q222 298 248 296"/></g>
+  <g filter="url(#water)"><path d="M179 66C235 60 283 93 289 153C301 209 271 260 218 275C158 296 98 268 78 219C55 167 75 107 116 82C133 71 154 65 179 66Z" fill="url(#pigment)"/>
+    <path d="M179 66C235 60 283 93 289 153C301 209 271 260 218 275C158 296 98 268 78 219C55 167 75 107 116 82C133 71 154 65 179 66Z" fill="#D66B70" opacity=".16" transform="translate(3 -1) scale(.99)" filter="url(#grain)"/>
+    <ellipse cx="145" cy="128" rx="57" ry="43" fill="url(#bloom)"/>
+    <path d="M98 211Q133 266 204 257Q260 247 276 198Q273 257 222 274Q138 301 98 236Z" fill="#D66B70" opacity=".19"/>
+  </g>
+  <g stroke="#342B35" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M120 144l34 14M207 158l33-14M131 172l17 1M212 173l17-2M153 209q12-11 26-3q15-8 27 2"/><path d="M116 133l-8-4M245 132l7-4" opacity=".45"/></g>
+  <ellipse cx="119" cy="189" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/><ellipse cx="238" cy="188" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/>
+</svg>

@@ -8,7 +8,8 @@ export type Project = {
   color: "pink" | "blue" | "yellow";
   status: string;
   area: string;
-  visual?: "brain";
+  visual?: "brain" | "emotions";
+  actionLabel?: string;
 };
 
 export const projects: Project[] = [
@@ -57,7 +58,21 @@ export const microrealidadesProject: Project = {
   visual: "brain",
 };
 
-export const projectsForIndex: Project[] = [...projects, microrealidadesProject];
+export const emotionBallsProject: Project = {
+  number: "05",
+  slug: "bolitas-de-emocion",
+  href: "/proyectos/bolitas-de-emocion",
+  title: "Bolitas de emoción",
+  text: "Minijuego interactivo para reconocer, comprender y expresar emociones durante la infancia.",
+  description: "Una experiencia psicoeducativa para explorar ocho emociones con educadores, mediante ilustraciones, representación y conversación.",
+  color: "yellow",
+  status: "Gratuito",
+  area: "Psicología y educación",
+  visual: "emotions",
+  actionLabel: "Explorar proyecto",
+};
+
+export const projectsForIndex: Project[] = [...projects, microrealidadesProject, emotionBallsProject];
 
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);

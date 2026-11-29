@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <title>Bolita de confianza</title>
+  <desc>Ilustración SVG original y provisional de Microrealidades: pigmento de acuarela y trazos de tinta.</desc>
+  <defs>
+    <radialGradient id="pigment" cx=".34" cy=".27" r=".8"><stop stop-color="#65B4A4" stop-opacity=".46"/><stop offset=".62" stop-color="#65B4A4" stop-opacity=".8"/><stop offset="1" stop-color="#65B4A4" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="bloom"><stop stop-color="#FFF9F2" stop-opacity=".75"/><stop offset="1" stop-color="#FFF9F2" stop-opacity="0"/></radialGradient>
+    <filter id="water" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".023" numOctaves="3" seed="71" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="72" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="soft-light"/></filter>
+  </defs>
+  <ellipse cx="181" cy="310" rx="69" ry="7" fill="#342B35" opacity=".055"/>
+  <g stroke="#342B35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M82 184Q103 203 153 194M278 181Q307 183 319 167"/><path d="M149 273Q141 295 121 298M211 273Q218 296 238 298"/></g>
+  <g filter="url(#water)"><path d="M179 66C235 60 283 93 289 153C301 209 271 260 218 275C158 296 98 268 78 219C55 167 75 107 116 82C133 71 154 65 179 66Z" fill="url(#pigment)"/>
+    <path d="M179 66C235 60 283 93 289 153C301 209 271 260 218 275C158 296 98 268 78 219C55 167 75 107 116 82C133 71 154 65 179 66Z" fill="#65B4A4" opacity=".16" transform="translate(3 -1) scale(.99)" filter="url(#grain)"/>
+    <ellipse cx="145" cy="128" rx="57" ry="43" fill="url(#bloom)"/>
+    <path d="M98 211Q133 266 204 257Q260 247 276 198Q273 257 222 274Q138 301 98 236Z" fill="#65B4A4" opacity=".19"/>
+  </g>
+  <g stroke="#342B35" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M124 156q13-10 27 0M209 156q13-10 27 0M130 168q9 6 18 0M213 168q9 6 18 0M152 200q28 22 57 0"/><path d="M154 194l11-4M154 194l9 4"/></g>
+  <ellipse cx="119" cy="189" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/><ellipse cx="238" cy="188" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/>
+</svg>

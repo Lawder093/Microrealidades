@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" fill="none">
+  <title>Bolita de anticipación</title>
+  <desc>Ilustración SVG original y provisional de Microrealidades: pigmento de acuarela y trazos de tinta.</desc>
+  <defs>
+    <radialGradient id="pigment" cx=".34" cy=".27" r=".8"><stop stop-color="#D68BB5" stop-opacity=".46"/><stop offset=".62" stop-color="#D68BB5" stop-opacity=".8"/><stop offset="1" stop-color="#D68BB5" stop-opacity=".5"/></radialGradient>
+    <radialGradient id="bloom"><stop stop-color="#FFF9F2" stop-opacity=".75"/><stop offset="1" stop-color="#FFF9F2" stop-opacity="0"/></radialGradient>
+    <filter id="water" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".023" numOctaves="3" seed="89" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="90" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in2="SourceGraphic" mode="soft-light"/></filter>
+  </defs>
+  <ellipse cx="181" cy="310" rx="69" ry="7" fill="#342B35" opacity=".055"/>
+  <g stroke="#342B35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M83 187Q61 204 80 225M277 182Q303 174 317 156l12-2M317 156l-1-10"/><path d="M153 272Q157 295 142 300M215 270Q239 283 258 280"/></g>
+  <g filter="url(#water)"><path d="M173 70C232 58 280 94 288 149C302 202 274 260 222 279C168 294 104 276 81 224C58 175 72 116 113 87C131 76 153 70 173 70Z" fill="url(#pigment)"/>
+    <path d="M173 70C232 58 280 94 288 149C302 202 274 260 222 279C168 294 104 276 81 224C58 175 72 116 113 87C131 76 153 70 173 70Z" fill="#D68BB5" opacity=".16" transform="translate(3 -1) scale(.99)" filter="url(#grain)"/>
+    <ellipse cx="145" cy="128" rx="57" ry="43" fill="url(#bloom)"/>
+    <path d="M98 211Q133 266 204 257Q260 247 276 198Q273 257 222 274Q138 301 98 236Z" fill="#D68BB5" opacity=".19"/>
+  </g>
+  <g stroke="#342B35" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M127 144q14-5 27 1M210 140q16-13 31-4"/><ellipse cx="143" cy="166" rx="11" ry="13"/><ellipse cx="224" cy="162" rx="11" ry="13"/><circle cx="148" cy="166" r="3" fill="#342B35"/><circle cx="229" cy="162" r="3" fill="#342B35"/><path d="M158 200q23 13 48-2"/></g>
+  <ellipse cx="119" cy="189" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/><ellipse cx="238" cy="188" rx="12" ry="6" fill="#FFF9F2" opacity=".2"/>
+</svg>
