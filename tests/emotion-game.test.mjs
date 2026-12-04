@@ -101,7 +101,7 @@ test("retries are kind and unscored, representation can be skipped, and only eig
   assert.equal("score" in restart, false);
 });
 
-test("every emotion has an original local SVG, non-color visual clues, an explanation and a contextual question", async () => {
+test("every emotion has a supported local illustration, non-color visual clues, an explanation and a contextual question", async () => {
   const palette = [
     "#EBC34F",
     "#7399C4",
@@ -117,11 +117,18 @@ test("every emotion has an original local SVG, non-color visual clues, an explan
     palette,
   );
   for (const emotion of EMOTIONS) {
-    const svg = await readFile(`${root}/public${emotion.image}`, "utf8");
-    assert.match(svg, /viewBox="0 0 360 360"/);
-    assert.match(svg, /feTurbulence/);
-    assert.ok(svg.includes(emotion.color));
-    assert.doesNotMatch(svg, /<script|<foreignObject|<image|href=/i);
+    const illustration = await readFile(`${root}/public${emotion.image}`);
+    if (emotion.image.endsWith(".svg")) {
+      const svg = illustration.toString("utf8");
+      assert.match(svg, /viewBox="0 0 360 360"/);
+      assert.match(svg, /feTurbulence/);
+      assert.ok(svg.includes(emotion.color));
+      assert.doesNotMatch(svg, /<script|<foreignObject|<image|href=/i);
+    } else {
+      assert.match(emotion.image, /\.jpe?g$/i);
+      assert.deepEqual([...illustration.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+      assert.deepEqual([...illustration.subarray(-2)], [0xff, 0xd9]);
+    }
     assert.ok(emotion.imageDescription.length > 60);
     assert.ok(emotion.explanation.length > 40);
     assert.match(emotion.question, /\?$/);

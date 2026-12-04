@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { EmotionArtwork } from "./emotion-artwork";
 import Link from "next/link";
 import {
   useEffect,
@@ -132,17 +132,11 @@ export function EmotionGame() {
                   className={styles.friend}
                   style={
                     {
-                      "--tilt": `${index % 2 === 0 ? -5 : 5}deg`,
+                      "--tilt": `${index % 2 === 0 ? -2 : 2}deg`,
                     } as CSSProperties
                   }
                 >
-                  <Image
-                    src={entry.image}
-                    alt=""
-                    width={360}
-                    height={360}
-                    unoptimized
-                  />
+                  <EmotionArtwork emotion={entry} decorative />
                 </div>
               ))}
               <span className={styles.paperNote}>Aquí caben todas.</span>
@@ -180,13 +174,7 @@ export function EmotionGame() {
             >
               {state.phase !== "recognize" && (
                 <figure className={styles.character}>
-                  <Image
-                    src={emotion.image}
-                    alt={emotion.imageDescription}
-                    width={360}
-                    height={360}
-                    unoptimized
-                  />
+                  <EmotionArtwork emotion={emotion} />
                   <figcaption>
                     Una ilustración, muchas formas de expresarse.
                   </figcaption>
@@ -313,13 +301,11 @@ export function EmotionGame() {
           <div className={styles.complete}>
             <div className={styles.finalFriends} aria-hidden="true">
               {EMOTIONS.map((entry) => (
-                <Image
+                <EmotionArtwork
                   key={entry.id}
-                  src={entry.image}
-                  alt=""
-                  width={100}
-                  height={100}
-                  unoptimized
+                  emotion={entry}
+                  decorative
+                  size={100}
                 />
               ))}
             </div>

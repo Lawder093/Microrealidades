@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { EmotionArtwork } from "./emotion-artwork";
 import { EMOTION_BY_ID, type EmotionId } from "@/lib/emotions/data";
 import styles from "./emotion-game.module.css";
 
@@ -24,12 +24,10 @@ export function EmotionPictureOptions({
             onClick={() => onChoose(option)}
             aria-label={`Bolita ${index + 1}. ${candidate.imageDescription}`}
           >
-            <Image
-              src={candidate.image}
-              alt=""
-              width={360}
-              height={360}
-              unoptimized
+            <EmotionArtwork
+              emotion={candidate}
+              decorative
+              className={styles.optionArtwork}
             />
             <span className={styles.optionCaption}>
               <span>Bolita {index + 1}</span>

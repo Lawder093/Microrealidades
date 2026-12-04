@@ -26,9 +26,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "alegria",
     name: "Alegría",
     color: "#EBC34F",
-    image: "/images/bolitas-de-emocion/alegria.svg",
+    image: "/images/bolitas-de-emocion/dot.alegria.jpg",
     imageDescription:
-      "Bolita con ojos curvados, una sonrisa amplia y los brazos abiertos hacia arriba.",
+      "Bolita amarilla con textura de tejido, ojos azules mirando hacia arriba y una sonrisa abierta con dos dientes, sobre fondo negro.",
     explanation:
       "La alegría puede aparecer cuando algo nos gusta, disfrutamos un momento o compartimos con alguien.",
     invitation:
@@ -40,9 +40,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "tristeza",
     name: "Tristeza",
     color: "#7399C4",
-    image: "/images/bolitas-de-emocion/tristeza.svg",
+    image: "/images/bolitas-de-emocion/dot.tristeza.jpg",
     imageDescription:
-      "Bolita con los extremos de la boca hacia abajo, una pequeña lágrima y los brazos caídos.",
+      "Bolita azul de textura tejida, con contorno redondeado, cejas levantadas hacia el centro, ojos caídos y lágrimas, sobre fondo negro.",
     explanation:
       "La tristeza puede aparecer cuando extrañamos a alguien, perdemos algo o vivimos un momento difícil. Podemos buscar compañía.",
     invitation:
@@ -54,9 +54,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "miedo",
     name: "Miedo",
     color: "#A18BC4",
-    image: "/images/bolitas-de-emocion/miedo.svg",
+    image: "/images/bolitas-de-emocion/dot.miedo.jpg",
     imageDescription:
-      "Bolita con ojos muy abiertos, cejas levantadas, boca pequeña y las manos juntas cerca del cuerpo.",
+      "Bolita morada de textura tejida y forma alargada, con ojos blancos grandes, pupilas ovaladas y una boca roja ondulada, sobre fondo negro.",
     explanation:
       "El miedo puede aparecer cuando algo nos parece peligroso o desconocido. Podemos pedir ayuda y buscar seguridad.",
     invitation:
@@ -68,9 +68,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "enojo",
     name: "Enojo",
     color: "#D66B70",
-    image: "/images/bolitas-de-emocion/enojo.svg",
+    image: "/images/bolitas-de-emocion/dot.enojo.jpg",
     imageDescription:
-      "Bolita con cejas inclinadas hacia el centro, una boca apretada y los brazos doblados a los lados.",
+      "Bolita roja de textura tejida y contorno con puntas, cejas inclinadas hacia el centro, ojos blancos grandes y boca abierta con dientes, sobre fondo negro.",
     explanation:
       "El enojo puede aparecer cuando algo nos molesta o nos parece injusto. Podemos expresarlo cuidándonos y cuidando a las demás personas.",
     invitation:
@@ -82,9 +82,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "sorpresa",
     name: "Sorpresa",
     color: "#E8A35C",
-    image: "/images/bolitas-de-emocion/sorpresa.svg",
+    image: "/images/bolitas-de-emocion/dot.sorpresa.jpg",
     imageDescription:
-      "Bolita con cejas altas, ojos redondos, boca abierta en forma de círculo y los brazos levantados.",
+      "Bolita naranja de textura tejida, con cejas altas, ojos blancos redondos y una boca muy abierta que muestra un diente, sobre fondo negro.",
     explanation:
       "La sorpresa puede aparecer cuando ocurre algo que no esperábamos. Puede sentirse agradable, incómoda o de otras maneras.",
     invitation:
@@ -96,9 +96,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "asco",
     name: "Asco",
     color: "#9BA65B",
-    image: "/images/bolitas-de-emocion/asco.svg",
+    image: "/images/bolitas-de-emocion/dot.asco.jpg",
     imageDescription:
-      "Bolita con ojos entrecerrados, nariz arrugada, boca torcida y una mano extendida hacia un lado.",
+      "Bolita verde con textura de tejido, ojos de pupilas dibujadas con garabatos, cejas inclinadas y boca fruncida, sobre fondo negro.",
     explanation:
       "El asco puede aparecer ante algo que nos resulta desagradable, como un olor. No todas las personas sienten lo mismo ante las mismas cosas.",
     invitation:
@@ -110,9 +110,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "confianza",
     name: "Confianza",
     color: "#65B4A4",
-    image: "/images/bolitas-de-emocion/confianza.svg",
+    image: "/images/bolitas-de-emocion/dot.confianza.jpg",
     imageDescription:
-      "Bolita con ojos relajados, sonrisa pequeña, una mano cerca del pecho y otra abierta hacia delante.",
+      "Bolita turquesa de textura tejida, con ojos cerrados, una sonrisa pequeña y una mariposa morada en la parte superior, sobre fondo negro.",
     explanation:
       "La confianza puede crecer cuando sentimos que alguien nos escucha, nos cuida y respeta lo que necesitamos y nuestros límites.",
     invitation:
@@ -124,9 +124,9 @@ export const EMOTIONS: readonly Emotion[] = [
     id: "anticipacion",
     name: "Anticipación",
     color: "#D68BB5",
-    image: "/images/bolitas-de-emocion/anticipacion.svg",
+    image: "/images/bolitas-de-emocion/dot.anticipacion.jpg",
     imageDescription:
-      "Bolita inclinada hacia delante, con una ceja levantada, la mirada hacia un lado y una mano señalando lo que viene.",
+      "Bolita rosada de textura tejida, con un sombrero pequeño, ojos grandes mirando hacia un lado y las manos juntas, sobre fondo negro.",
     explanation:
       "La anticipación puede aparecer cuando imaginamos o esperamos algo que va a suceder. Podemos sentir curiosidad, ganas o muchas cosas a la vez.",
     invitation:

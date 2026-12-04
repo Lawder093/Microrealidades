@@ -8,11 +8,20 @@ Ruta pública: `/proyectos/bolitas-de-emocion`, desde la tarjeta de Proyectos. N
 - `components/emotions/emotion-game.tsx`: bienvenida, ocho rondas y cierre.
 - `components/emotions/emotion-picture-options.tsx`: tres botones ilustrados, con descripciones accesibles sin nombres de respuesta.
 - `components/emotions/educator-guide.tsx`: guía accesible en un diálogo nativo.
+- `components/emotions/emotion-artwork.tsx` y su CSS: recuadro cuadrado reutilizable, con bordes redondeados, marco fino y proporciones conservadas para las ilustraciones originales. Se utiliza en bienvenida, opciones, actividad, cierre y vista previa.
 - `components/emotions/emotion-game.module.css`: estilos exclusivos del juego; papel `#FFF9F2`, tinta `#342B35`, responsive, foco y movimiento reducido.
 - `components/emotions/emotion-project-preview.tsx` y su CSS: vista estática de la tarjeta.
 - `lib/emotions/data.ts`: ocho emociones, nombres, colores, rutas de ilustraciones, descripciones accesibles, explicaciones, invitaciones y preguntas.
 - `lib/emotions/game.ts`: barajado y transiciones de estado.
-- `public/images/bolitas-de-emocion/*.svg`: ocho ilustraciones originales provisionales.
+- `public/images/bolitas-de-emocion/*.svg`: ilustraciones vectoriales provisionales conservadas.
+- `public/images/bolitas-de-emocion/dot.alegria.jpg`: imagen de Alegría proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Se muestra en el juego y en la vista previa mediante la ruta centralizada.
+- `public/images/bolitas-de-emocion/dot.enojo.jpg`: imagen de Enojo proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. La descripción accesible corresponde a su contorno con puntas, cejas y boca abierta.
+- `public/images/bolitas-de-emocion/dot.asco.jpg`: imagen de Asco proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Su descripción accesible identifica la textura, los ojos y la boca fruncida.
+- `public/images/bolitas-de-emocion/dot.tristeza.jpg`: imagen de Tristeza proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Su descripción accesible corresponde al contorno redondeado, las cejas y los ojos con lágrimas.
+- `public/images/bolitas-de-emocion/dot.miedo.jpg`: imagen de Miedo proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. La descripción accesible identifica su forma alargada, los ojos grandes y la boca ondulada.
+- `public/images/bolitas-de-emocion/dot.sorpresa.jpg`: imagen de Sorpresa proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Se muestra con el recuadro compartido en el juego y la vista previa de Proyectos.
+- `public/images/bolitas-de-emocion/dot.confianza.jpg`: imagen de Confianza proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Se utiliza con el recuadro compartido en el juego y la vista previa de Proyectos; su descripción accesible incluye los ojos cerrados, la sonrisa y la mariposa.
+- `public/images/bolitas-de-emocion/dot.anticipacion.jpg`: imagen de Anticipación proporcionada por el usuario, utilizada sin modificaciones y con su fondo negro original. Completa las ocho ilustraciones del juego; su descripción accesible incluye el sombrero, la mirada lateral y las manos juntas.
 - `lib/projects.ts` y `components/project-card.tsx`: alta en el catálogo y opciones de presentación reutilizables. Las tarjetas anteriores conservan su comportamiento.
 - `tests/emotion-game.test.mjs`: cobertura del mazo, rondas, reintento, continuación, reinicio y recursos.
 
