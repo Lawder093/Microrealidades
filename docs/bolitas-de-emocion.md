@@ -8,7 +8,7 @@ Ruta pública: `/proyectos/bolitas-de-emocion`, desde la tarjeta de Proyectos. N
 - `components/emotions/emotion-game.tsx`: bienvenida, ocho rondas y cierre.
 - `components/emotions/emotion-picture-options.tsx`: tres botones ilustrados, con descripciones accesibles sin nombres de respuesta.
 - `components/emotions/educator-guide.tsx`: guía accesible en un diálogo nativo.
-- `components/emotions/emotion-artwork.tsx` y su CSS: recuadro cuadrado reutilizable, con bordes redondeados, marco fino y proporciones conservadas para las ilustraciones originales. Se utiliza en bienvenida, opciones, actividad, cierre y vista previa.
+- `components/emotions/emotion-artwork.tsx` y su CSS: recuadro cuadrado reutilizable, con bordes redondeados y fondo negro sin margen interior. Las ilustraciones llenan el cuadro con `object-fit: cover` y `object-position: center`; los originales cuadrados conservan su silueta. Se utiliza en bienvenida, opciones, actividad, cierre y vista previa.
 - `components/emotions/emotion-game.module.css`: estilos exclusivos del juego; papel `#FFF9F2`, tinta `#342B35`, responsive, foco y movimiento reducido.
 - `components/emotions/emotion-project-preview.tsx` y su CSS: vista estática de la tarjeta.
 - `lib/emotions/data.ts`: ocho emociones, nombres, colores, rutas de ilustraciones, descripciones accesibles, explicaciones, invitaciones y preguntas.
@@ -54,3 +54,7 @@ Los SVG son código vectorial original de este proyecto; no contienen imágenes 
 Ejecutar `npm run lint`, `npm test`, `npx tsc --noEmit` y `npx next build` (la compilación de producción usada por Vercel). Verificar el flujo completo en Chrome y WebKit, ocho rondas, opción de no representar, reinicio, regreso a Proyectos, teclado, guía y tamaños 320/390/768 px y orientación horizontal. Las pruebas del navegador usan una instancia local y datos en memoria, sin Supabase real. En Safari para macOS se verifica Opción+Tab cuando la preferencia de navegación no incluye todos los controles; véase la [guía de teclado de Apple](https://support.apple.com/guide/safari/keyboard-shortcuts-and-gestures-cpsh003/mac).
 
 El desarrollo se guarda en MicroWeb del escritorio. El juego no requiere migraciones. El commit, push y despliegue se realizan únicamente por indicación del propietario.
+
+## Recorrido lúdico
+
+La bienvenida, las ocho rondas, las invitaciones a representar y conversar y el cierre comparten tarjetas orgánicas, manchas de color suaves y lenguaje cercano. El caminito de ocho bolitas indica solamente el avance; el progreso accesible se conserva mediante `progress`. Las opciones mantienen sus nombres accesibles y acciones, con imágenes centradas sobre negro. No se incorporan puntuaciones, cronómetros, almacenamiento ni dependencias. Las transiciones y efectos de interacción respetan movimiento reducido y colores forzados.

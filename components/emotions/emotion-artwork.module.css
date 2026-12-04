@@ -1,25 +1,24 @@
 .frame {
   --artwork-radius: 22px;
-  --artwork-padding: 7px;
   display: block;
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  padding: var(--artwork-padding);
+  padding: 0;
   overflow: hidden;
-  border: 1px solid #342b3526;
+  border: 0;
   border-radius: var(--artwork-radius);
-  background: #fff9f2;
+  background: #000;
   box-shadow: 0 4px 14px #342b3509;
 }
 .frame > img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  border-radius: calc(var(--artwork-radius) - var(--artwork-padding));
-  background: #fff9f2;
+  object-fit: cover;
+  object-position: center;
+  background: #000;
 }
 @media (forced-colors: active) {
-  .frame { border-color: CanvasText; background: Canvas; box-shadow: none; }
+  .frame { outline: 1px solid CanvasText; box-shadow: none; }
 }

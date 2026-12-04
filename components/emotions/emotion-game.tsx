@@ -111,7 +111,7 @@ export function EmotionGame() {
                   className={styles.primary}
                   onClick={start}
                 >
-                  Comenzar <span aria-hidden="true">↗</span>
+                  Comenzar
                 </button>
                 <button
                   type="button"
@@ -142,11 +142,9 @@ export function EmotionGame() {
               <span className={styles.paperNote}>Aquí caben todas.</span>
             </div>
             <div className={styles.journey} aria-label="Recorrido del juego">
-              {journey.map((step, index) => (
+              {journey.map((step) => (
                 <span key={step}>
-                  <small>{String(index + 1).padStart(2, "0")}</small>
                   {step}
-                  {index < 3 && <b aria-hidden="true">↗</b>}
                 </span>
               ))}
             </div>
@@ -155,12 +153,22 @@ export function EmotionGame() {
         {state.screen === "playing" && emotion && round && (
           <>
             <div className={styles.roundTop}>
-              <span className={styles.eyebrow}>Bolitas de emoción</span>
+              <span className={styles.playNote}>Un ratito para sentir</span>
               <div className={styles.progress}>
                 <span>
                   Bolita {state.roundIndex + 1} de {state.rounds.length}
                 </span>
+                <div className={styles.pebbleTrail} aria-hidden="true">
+                  {state.rounds.map((entry, index) => (
+                    <span
+                      key={entry.emotionId}
+                      className={index <= state.roundIndex ? styles.pebbleVisited : undefined}
+                      data-current={index === state.roundIndex || undefined}
+                    />
+                  ))}
+                </div>
                 <progress
+                  className={styles.srOnly}
                   value={state.roundIndex + 1}
                   max={state.rounds.length}
                   aria-label={`Avance: bolita ${state.roundIndex + 1} de ${state.rounds.length}`}
@@ -191,8 +199,7 @@ export function EmotionGame() {
                       {emotion.name}
                     </h2>
                     <p className={styles.hint}>
-                      ¿Cuál de estas bolitas representa esta emoción? Observa
-                      sus gestos y su postura.
+                      Hay tres bolitas esperando. ¿Cuál crees que se siente así?
                     </p>
                     <EmotionPictureOptions
                       options={round.options}
@@ -211,21 +218,21 @@ export function EmotionGame() {
                       aria-atomic="true"
                     >
                       {state.tryAgain
-                        ? "Puede hacerte pensar en esa emoción. Observa sus gestos y su postura, y elige otra bolita con calma."
+                        ? "Esa también tiene su propia historia. Miremos otra vez: ¿cuál se parece a la emoción que buscamos? Tómate tu tiempo."
                         : ""}
                     </p>
                   </>
                 )}
                 {state.phase === "represent" && (
                   <>
-                    <p className={styles.eyebrow}>03 · Representar</p>
+                    <p className={styles.playNote}>¡La encontramos!</p>
                     <h2 ref={heading} tabIndex={-1}>
                       Esta bolita representa{" "}
                       <em>{emotion.name.toLocaleLowerCase("es")}.</em>
                     </h2>
                     <p className={styles.explanation}>{emotion.explanation}</p>
                     <div className={styles.prompt}>
-                      <h3>A tu manera</h3>
+                      <h3>¡Ahora, a tu manera!</h3>
                       <p>{emotion.invitation}</p>
                       <ul aria-label="Formas de representar">
                         <li>Rostro</li>
@@ -245,7 +252,7 @@ export function EmotionGame() {
                           })
                         }
                       >
-                        Vamos a conversar ↗
+                        Vamos a conversar
                       </button>
                       <button
                         type="button"
@@ -264,7 +271,7 @@ export function EmotionGame() {
                 )}
                 {state.phase === "context" && (
                   <>
-                    <p className={styles.eyebrow}>04 · Contextualizar</p>
+                    <p className={styles.playNote}>Imaginemos juntos</p>
                     <h2 ref={heading} tabIndex={-1}>
                       Una emoción,
                       <br />
@@ -274,7 +281,7 @@ export function EmotionGame() {
                     <p className={styles.question}>{emotion.question}</p>
                     <p className={styles.hint}>
                       Conversemos. Podemos inventar una historia o pensar en
-                      algo cotidiano. También está bien no compartir.
+                      algo que nos haya pasado. Si prefieres escuchar, también está bien.
                     </p>
                     <button
                       type="button"
@@ -285,8 +292,7 @@ export function EmotionGame() {
                     >
                       {state.roundIndex === state.rounds.length - 1
                         ? "Terminar el recorrido"
-                        : "Continuar"}{" "}
-                      <span aria-hidden="true">↗</span>
+                        : "Continuar"}
                     </button>
                   </>
                 )}
@@ -306,7 +312,7 @@ export function EmotionGame() {
                 />
               ))}
             </div>
-            <p className={styles.eyebrow}>Un recorrido compartido</p>
+            <p className={styles.playNote}>Gracias por jugar y compartir</p>
             <h2 ref={heading} tabIndex={-1}>
               Cada emoción
               <br />
@@ -315,7 +321,7 @@ export function EmotionGame() {
             <p className={styles.finalMessage}>{FINAL_MESSAGE}</p>
             <div className={styles.actions}>
               <button type="button" className={styles.primary} onClick={start}>
-                Volver a jugar ↗
+                Volver a jugar
               </button>
               <Link href="/proyectos" className={styles.secondary}>
                 Regresar a Proyectos

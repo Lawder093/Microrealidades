@@ -30,8 +30,7 @@ export function EmotionPictureOptions({
               className={styles.optionArtwork}
             />
             <span className={styles.optionCaption}>
-              <span>Bolita {index + 1}</span>
-              <span aria-hidden="true">↗</span>
+              <span>¿Será esta?</span>
             </span>
           </button>
         );
