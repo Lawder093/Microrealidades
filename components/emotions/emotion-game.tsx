@@ -183,9 +183,6 @@ export function EmotionGame() {
               <div className={styles.activity}>
                 {state.phase === "recognize" && (
                   <>
-                    <p className={styles.eyebrow}>
-                      01 · Nombrar → 02 · Reconocer
-                    </p>
                     <h2
                       ref={heading}
                       tabIndex={-1}
