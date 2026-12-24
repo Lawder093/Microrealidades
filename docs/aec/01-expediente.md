@@ -1,3 +1,5 @@
+> Etapa histórica inicial. La corrección actual está documentada en [04-correccion-curso-piloto.md](04-correccion-curso-piloto.md) y [02-administracion-y-contenidos.md](02-administracion-y-contenidos.md). El piloto actual permite participar sin cuenta y utiliza la adaptación documental autorizada.
+
 # Expediente AEC · Proyecto 01
 
 Versión técnica inicial: 1.0.0. Estado: **experimental, en preparación documental**. Fecha: 24 de diciembre de 2026. No equivale a aprobación institucional del curso. No existe una plantilla institucional de expedientes en el checkout; este documento organiza las secciones solicitadas y queda sujeto a revisión.

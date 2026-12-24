@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AecCourse } from "@/components/aec/course";
-import { aecEnabled } from "@/lib/aec/server";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -27,7 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <main className={`inner-page project-detail-page ${project.color}`}>
       <SiteHeader compact />
-      <article className="project-detail">
+      {slug === "acompanamiento-educativo-critico" ? <AecCourse /> : <article className="project-detail">
         <Link className="back-link" href="/proyectos">↖ Volver a proyectos</Link>
         <div className="detail-kicker"><span>{project.number}</span><span>{project.area}</span></div>
         <h1>{project.title}</h1>
@@ -38,8 +37,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <span className="status">{project.status}</span>
           </div>
         </div>
-      </article>
-      {slug === "acompanamiento-educativo-critico" && <AecCourse enabled={aecEnabled()}/>}
+      </article>}
       <SiteFooter />
     </main>
   );

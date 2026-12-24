@@ -69,9 +69,9 @@ export const courseDefinition = z
     schemaVersion: z.literal(1),
     version: z.string().regex(/^\d+\.\d+\.\d+$/),
     title: text(250),
-    sourceFile: z.literal("AEC_Induccion_Escultismo_Critico_Prototipo.html"),
+    sourceFile: text(180),
     sourceSha256: z.string().regex(/^[a-f0-9]{64}$/),
-    reviewStatus: z.literal("reviewed"),
+    reviewStatus: z.enum(["pilot", "reviewed"]),
     reviewNote: text(5000).min(30),
     sources: z
       .array(

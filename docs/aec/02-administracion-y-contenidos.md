@@ -1,89 +1,51 @@
-# AEC: administración y activación controlada
+# Administración del curso AEC — Corrección 1.1
 
-Estas instrucciones son para un entorno experimental separado. **No se ejecutaron en Supabase ni Vercel.** La rama no se subió a producción.
+## Participar
 
-## Requisitos
+Entrar desde Proyectos → Acompañamiento Educativo Crítico, escribir el nombre y seleccionar «Comenzar curso». No se solicitan correo, contraseña, teléfono ni invitación. Cada registro usa un UUID independiente del nombre; pueden existir nombres duplicados.
 
-Micro ID y las funciones existentes `micro_identity_active()`, `micro_is_root()` y `micro_audit()` deben estar instaladas. Se definen en las migraciones existentes `202611250001_micro_id.sql` y `202611250002_ecosystem_organizations.sql`; no volver a ejecutarlas indiscriminadamente en una base que ya las tenga.
+Se cursan seis lecciones comunes con 18 actividades, después una comunidad con ocho actividades y un caso. Las cinco actividades de protección deben comprenderse antes de continuar. Se permiten reintentos sin penalización y otras comunidades sin repetir el tronco. La finalización ofrece el registro HTML imprimible —incluye «Imprimir o guardar como PDF»— y JSON con respuestas, módulos y fechas. No certifica ni autoriza trabajo con menores.
 
-La app reutiliza `SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_URL`, la clave pública existente y el mecanismo servidor de Supabase. No poner claves privadas en variables `NEXT_PUBLIC_*`. Los comandos de escritura llevan el JWT del usuario, de modo que PostgreSQL verifica su identidad y permisos.
+## Dónde se guarda el avance
 
-## SQL nuevo
+**Alternativa local, disponible ahora:** nombre, respuestas, posición y casos se guardan en `localStorage` de este navegador; los borradores de casos se conservan por separado. No aparecen automáticamente en MicroAdmin. Borrar el almacenamiento, cambiar de dispositivo o usar otro navegador impide recuperar esa copia; descargar el registro antes de hacerlo. Evitar equipos compartidos. El modo local no equivale a una aplicación sin conexión: comprobar respuestas requiere contactar al servidor, y un fallo permite reintentar conservando el envío pendiente.
 
-1. Revisar `supabase/migrations/202612240001_aec_induction.sql` y aplicarlo **una sola vez** en la base de pruebas correcta, con respaldo y mediante el mecanismo habitual de migraciones. Es transaccional y aditivo; no modifica tablas ni motores históricos de MicroTalento.
-2. Ejecutar `supabase/setup/aec/01_verificar.sql`, de solo lectura. Debe indicar siete tablas y RLS completo; las dos opciones deben ser falsas inicialmente y la consulta de permisos directos de escritura debe devolver cero filas.
-3. La migración deja desactivado el curso y no crea inscripciones, fuentes ni preguntas de muestra.
+**Supabase preparado:** el servidor guarda el registro y emite una cookie aleatoria HttpOnly, SameSite=Lax y Secure bajo HTTPS, válida durante 90 días. La base almacena su hash, no el token. El nombre no autentica. Los participantes no pueden consultar registros ajenos; el administrador autorizado sí consulta el seguimiento. No se fusionan automáticamente registros locales con registros remotos. Una expiración o eliminación de la cookie no elimina la información de la base.
 
-Para revisar dependencias sin consultar datos personales:
+Los envíos usan idempotencia y revisión esperada. Si otra pestaña modificó el registro, se informa el conflicto. «Conservar copia y actualizar» descarga el envío pendiente antes de abrir el último avance confirmado. No se asume que algo quedó recibido antes de la confirmación.
 
-```sql
-select to_regprocedure('public.micro_identity_active()') is not null as identidad,
-       to_regprocedure('public.micro_is_root()') is not null as administrador,
-       to_regprocedure('public.micro_audit(text,uuid,text,jsonb)') is not null as auditoria;
-```
+## SQL pendiente: solo en el entorno elegido y revisado
 
-Verificar la firma de `micro_audit` contra las migraciones existentes si la última columna no coincide con el entorno. No alterar funciones existentes para hacer pasar una comprobación.
+No se ejecutó SQL remoto durante esta corrección. Micro ID y las funciones existentes `micro_identity_active`, `micro_is_root` y `micro_audit` son requisitos administrativos; no deben reinstalarse indiscriminadamente.
 
-## Incorporar la fuente original
+1. Si aún no existe, aplicar una sola vez `supabase/migrations/202612240001_aec_induction.sql` (estructura inicial AEC).
+2. Aplicar una sola vez `supabase/migrations/202612240002_aec_guest_learning.sql` (cuatro tablas nuevas, RLS, sesiones de aprendizaje y editor).
+3. Ejecutar `supabase/setup/aec/01_verificar.sql`. Esperado: once tablas AEC con RLS y cero permisos directos de escritura para anon/authenticated.
 
-Se necesita `AEC_Induccion_Escultismo_Critico_Prototipo.html`. Guardar el original en un lugar privado y conservarlo sin cambios. No publicar el HTML ni ejecutarlo como aplicación. La herramienta siguiente solo lee datos literales, sin iframe, `eval` ni ejecución de sus scripts:
+Son migraciones aditivas y transaccionales. No modifican candidatos, respuestas, baterías, calificación ni PDF de MicroTalento. Las tablas iniciales de AEC se conservan. La bandera antigua `AEC_COURSE_ENABLED` corresponde al flujo anterior y ya no bloquea el acceso de participantes a este piloto.
 
-```sh
-node scripts/aec/import-prototype.mjs /ruta/al/prototipo.html /ruta/privada/curso-extraido.json
-```
+Se reutilizan la URL y la clave privada Supabase del servidor. Nunca poner una clave `service_role` en una variable `NEXT_PUBLIC_*`. No se requiere un nuevo proveedor, una cuenta del participante ni una contraseña adicional.
 
-El importador acepta un objeto literal/JSON con el esquema del curso. **No se pudo comprobar la estructura del HTML ausente**: si su formato es diferente, falla explícitamente y será necesario adaptar sus campos, manteniendo los textos, respuestas, referencias y casos originales. No crea preguntas para rellenar faltantes. Tampoco sobrescribe un archivo de salida existente. Calcula SHA-256 sobre los bytes del original.
+## Editar preguntas desde MicroAdmin
 
-La estructura se define en `lib/aec/schema.ts` y `lib/aec/program.ts`:
+1. Ingresar con el Micro ID del administrador y abrir **MicroAdmin → Curso AEC → Lecciones y preguntas**. También funciona `/microhub/admin?tab=aec`.
+2. Elegir la lección y la pregunta. Editar enunciado, opciones, respuesta pertinente, retroalimentación y localizador de la referencia. Se pueden editar los contenidos y ejemplos de la lección.
+3. Asignar una versión nueva cuando ya exista una publicada y documentar la revisión en «Nota de revisión y limitaciones».
+4. Seleccionar **Guardar borrador**. El servidor valida los 50 IDs, distribución, referencias y claves. Un conflicto de edición se rechaza para no sobrescribir cambios de otra sesión.
+5. El administrador confirma la revisión educativa y autorización de uso y selecciona **Publicar nueva versión piloto**. Esto publica contenido en la base elegida; no despliega código. Los participantes que ya comenzaron conservan su versión exacta.
 
-- `schemaVersion: 1`, versión semántica, título, nombre de fuente y SHA-256.
-- Revisión explícita `reviewStatus: reviewed` y nota institucional de al menos 30 caracteres.
-- Fuentes con `id`, título, autoría, localizador verificable y régimen de distribución.
-- Módulos en el orden `historia`, `pedagogia`, `comunalidad`, `organizacion`, `proteccion`, `servicio`, y después `ronda-identidad`, `ronda-progresion`, `manada-identidad`, `manada-progresion`, `tropa-identidad`, `tropa-progresion`, `clan-identidad`, `clan-progresion`.
-- Cada módulo tiene objetivo, contenidos clasificados con citas y actividades. Cada actividad tiene ID estable, tipo, opciones, clave, retroalimentaciones de comprensión/revisión y citas.
-- Cuatro casos con comunidad, enunciado, criterios de autoevaluación y citas. Edades orientativas configurables.
+Sin versión remota, el editor abre el piloto incluido en el repositorio. Después del primer guardado/publicación se habilita la persistencia remota automáticamente para nuevos participantes. La coordinación AEC puede editar borradores; solo la administración principal publica. Revisión AEC no permite modificar el banco ni otorgarse permisos.
 
-Confrontar manualmente cada uno de los 50 reactivos, las retroalimentaciones, cuatro casos y referencias con el original. Revisar los procedimientos de protección con el CDE, los rangos de edad y las autorizaciones de distribución. El banco de `tests/aec-fixtures.mjs` es ficticio y **nunca debe importarse en un entorno real**.
+## Consultar y revisar avances
 
-## Publicar y activar en pruebas
+En **Participantes y avance**, el listado se actualiza al abrirlo y mediante «Actualizar avance». Muestra nombre, versión, actividades, módulos, comunidades y fechas. Al desplegar un registro se consultan respuestas y casos; los comentarios se guardan como revisión educativa, sin certificación. Los datos locales de otros dispositivos no son visibles desde este panel.
 
-1. Establecer `AEC_COURSE_ENABLED=true` en el servidor experimental y recompilar; la página de proyecto se prerenderiza. No es una variable pública de credenciales.
-2. Con Micro ID de administrador principal, obtener temporalmente su token de sesión mediante el flujo autorizado. Tratarlo como contraseña; no guardarlo en Git, capturas, logs ni historial del terminal. Cargarlo de manera privada en `AEC_ADMIN_ACCESS_TOKEN`.
-3. Registrar únicamente el JSON cotejado y autorizado:
+## Contenido, versión y reversión
 
-```sh
-node scripts/aec/publish-course.mjs /ruta/privada/curso-revisado.json https://entorno-experimental --confirm-rights
-```
+El piloto 1.1.0 es una adaptación autorizada de las siete fuentes y el manuscrito AEC disponibles. El HTML original no fue localizado ni se afirma haberlo importado. Las referencias usan páginas del PDF; requieren revisión de vigencia institucional, especialmente protección y edades. Las diferencias de edades del Clan están documentadas. No se distribuyen los PDF íntegros.
 
-El script usa el token de la variable de entorno, valida el tamaño y envía el comando `release.publish` a `/api/aec`. El backend valida el esquema completo y PostgreSQL exige administrador. Esto registra una versión; no activa automáticamente el curso.
+Las versiones remotas son inmutables. El modo local identifica el contenido por la huella del banco completo y dispone de una instantánea histórica en `content/aec/versions/`. Antes de sustituir el archivo local, conservar su instantánea; no recalificar avances antiguos con claves nuevas. La huella de procedencia documental es independiente de la huella del banco.
 
-4. Habilitar expresamente la disponibilidad de la base mediante `POST /api/aec` con `{ "action": "activate", "enabled": true }` y el JWT del administrador. La operación falla si no hay versión incorporada. Borrar la variable temporal del token al terminar. No hay activación automática en los builds ni en las pruebas.
-5. Verificar `/api/aec?view=status`: disponibilidad y fuente listas. Entrar al proyecto con una cuenta ficticia normal; completar tronco, protección, una especialización, caso y exportación. El usuario normal no puede consultar `?view=admin`.
+Para forzar temporalmente almacenamiento local: `AEC_FORCE_LOCAL=true`. No borrar registros remotos. Para volver a un contenido publicado anterior, cambiar el puntero `micro_aec_settings.release_id` a una versión previamente revisada, conservando todas las filas. Para retirar la corrección de interfaz, revertir únicamente su commit; no revertir el Laboratorio ni eliminar tablas para hacer rollback.
 
-## Instructivo del participante
-
-Ingresar con Micro ID desde el proyecto y comenzar. Leer cada módulo, responder y consultar la explicación. Una respuesta incorrecta permite revisar y reintentar; no hay puntuaciones competitivas. Solo el avance confirmado se conserva. Al regresar, se abre el siguiente módulo disponible con actividades pendientes.
-
-Tras comprender los 18 reactivos, seleccionar la comunidad asignada. Si el responsable la asignó, debe completarse primero. Responder ocho actividades y enviar una reflexión con autoevaluación. El caso permanece pendiente de revisión educativa. Es posible añadir otra especialización conservando lo comprendido en el tronco común.
-
-Antes de cerrar, enviar la reflexión y esperar confirmación. El navegador advierte sobre texto sin enviar; no existe guardado de borradores locales ni garantía de recuperación tras un cierre forzado. Exportar el registro formativo en JSON; no es un certificado CCEP.
-
-## Responsable educativo
-
-Dentro del mismo proyecto aparece «Seguimiento del responsable AEC» para usuarios autorizados. No se crea un panel global adicional.
-
-| Rol                               | Facultades AEC                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| Administrador principal existente | Publicar/activar versiones, otorgar/revocar roles AEC, asignar comunidades y revisar casos |
-| Coordinación AEC                  | Consultar seguimiento, asignar comunidades y revisar casos                                 |
-| Revisión AEC                      | Consultar seguimiento y revisar casos; no asignar, activar ni otorgar permisos             |
-| Participante                      | Consultar y exportar su registro; responder y enviar sus casos                             |
-| Visitante                         | Consultar presentación, temario y fuentes; no ver registros                                |
-
-El administrador asigna permisos mediante UUID de Micro ID. La consulta administrativa muestra nombre de perfil adulto, comunidad, avance común/especializado y fechas. No da acceso a candidatos, respuestas clínicas ni administración global. Las observaciones deben ser educativas, sin diagnósticos ni datos identificables de menores. Cada nueva entrega del caso conserva la anterior.
-
-## Reversión
-
-Desactivar primero el setting con `{ "action": "activate", "enabled": false }` como administrador. Después retirar `AEC_COURSE_ENABLED` o fijarlo en `false` y recompilar. El setting de base es necesario para impedir también escrituras RPC directas. No borrar tablas, versiones ni registros para revertir una activación.
-
-La exportación propia sigue disponible con sesión autorizada aunque la bandera del servidor esté apagada. La página conserva la presentación anterior del AEC y su ruta. Para retirar solo la extensión visual, revertir el commit de AEC, sin revertir el commit del Laboratorio ni modificar sus migraciones.
+La conservación y eventual eliminación de registros personales requiere un procedimiento institucional; no se implementaron borrados automáticos. La copia local no es una certificación ni una evidencia verificada por el servidor.

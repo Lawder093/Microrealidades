@@ -1,1090 +1,763 @@
 "use client";
-import { ResearchField as AecField } from "@/components/research/field";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useMicrohubAuth } from "@/components/microhub-auth-provider";
+import { useEffect, useRef, useState } from "react";
+import { ResearchField as Field } from "@/components/research/field";
+import { communities } from "@/lib/aec/program";
 import {
-  AEC_PATH,
-  commonModules,
-  communities,
-  requestedSources,
-} from "@/lib/aec/program";
-import type { AecState, AecAdmin, AecCase } from "@/lib/aec/types";
-import type { PublicAecCourse } from "@/lib/aec/schema";
+  applyLearning,
+  completedModules,
+  learningCommand,
+  localRecordSchema,
+  newLearningRecord,
+  learnerName,
+  type LearningCommand,
+  type LearningTransport,
+  type Grade,
+} from "@/lib/aec/learning";
+import { learningExport, learningHtml } from "@/lib/aec/record-export";
 import { AecActivity } from "./activity";
-import styles from "./aec.module.css";
-function saveFile(data: unknown) {
-  const url = URL.createObjectURL(
-      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-    ),
+import { AecLearningCase } from "./learning-case";
+import styles from "./learning.module.css";
+const localKey = "microrealidades:aec:learning:v2",
+  pendingKey = "microrealidades:aec:pending:v2";
+type Queued = { recordId: string; expected: number; command: LearningCommand };
+function readPending(id: string): Queued | null {
+  try {
+    const raw = localStorage.getItem(pendingKey);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    learningCommand.parse(value.command);
+    return value.recordId === id && Number.isInteger(value.expected)
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+function focusLesson() {
+  requestAnimationFrame(() => {
+    const heading = document.querySelector<HTMLElement>("[data-aec-focus]");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start", behavior: "auto" });
+  });
+}
+function download(value: string, type: string, name: string) {
+  const url = URL.createObjectURL(new Blob([value], { type })),
     a = document.createElement("a");
   a.href = url;
-  a.download = "AEC-registro-formativo.json";
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function complete(
-  d: PublicAecCourse,
-  mastered: string[],
-  community: string | null,
-) {
-  return d.modules
-    .filter((m) => m.community === community)
-    .every((m) => m.questions.every((q) => mastered.includes(q.id)));
+async function api(body?: unknown) {
+  const r = await fetch("/api/aec/participante", {
+    method: body ? "POST" : "GET",
+    credentials: "same-origin",
+    cache: "no-store",
+    ...(body
+      ? {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {}),
+  });
+  const data = await r.json();
+  if (!r.ok)
+    throw Error(
+      data.error ??
+        "No se pudo conectar. Conservamos el envío para que puedas reintentarlo.",
+    );
+  return data;
 }
-function unlocked(
-  d: PublicAecCourse,
-  mastered: string[],
-  id: string,
-  selected: string[],
-) {
-  const m = d.modules.find((m) => m.id === id);
-  if (!m) return false;
-  if (
-    m.community &&
-    (!complete(d, mastered, null) || !selected.includes(m.community))
-  )
-    return false;
-  return d.modules
-    .filter((v) => v.community === m.community)
-    .slice(
-      0,
-      d.modules
-        .filter((v) => v.community === m.community)
-        .findIndex((v) => v.id === id),
-    )
-    .every((v) => v.questions.every((q) => mastered.includes(q.id)));
+function localSnapshot(value: LearningTransport) {
+  try {
+    localStorage.setItem(localKey, JSON.stringify(value));
+  } catch {
+    throw Error(
+      "Este navegador no permite guardar el avance. Libera espacio o habilita el almacenamiento antes de continuar; tu envío pendiente se conserva en la pantalla.",
+    );
+  }
 }
-export function AecCourse({ enabled }: { enabled: boolean }) {
-  const { session, loading, authFetch } = useMicrohubAuth(),
-    [state, setState] = useState<AecState | null>(null),
-    [moduleId, setModule] = useState("historia"),
-    [questionId, setQuestion] = useState(""),
-    [feedback, setFeedback] = useState<{
-      understood: boolean;
-      feedback: string;
-      references: Array<{ sourceId: string; locator: string }>;
-    } | null>(null),
+export function AecCourse() {
+  const [model, setModel] = useState<LearningTransport | null>(null),
+    [name, setName] = useState(""),
+    [loading, setLoading] = useState(true),
+    [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [pending, setPending] = useState(false),
-    [admin, setAdmin] = useState<AecAdmin | null>(null),
-    [selectedCase, setCase] = useState(""),
+    [feedback, setFeedback] = useState<Grade | null>(null),
+    [queued, setQueued] = useState(false),
     [saved, setSaved] = useState(""),
-    [caseDirty, setCaseDirty] = useState(false),
-    [publicAvailability, setPublicAvailability] = useState<{
-      enabled: boolean;
-      sourceReady: boolean;
-    } | null>(null);
-  const resumedEnrollment = useRef<string | null>(null),
-    requestGeneration = useRef(0),
-    retry = useRef<{ serialized: string; key: string } | null>(null);
-  const request = useCallback(
-    async <T,>(query = "", body?: Record<string, unknown>) => {
-      const r = await authFetch(
-        "/api/aec" + query,
-        body
-          ? {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body),
+    queue = useRef<Queued | null>(null);
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      let cached: LearningTransport | null = null;
+      try {
+        const raw = localStorage.getItem(localKey);
+        if (raw) {
+          const value = JSON.parse(raw);
+          localRecordSchema.parse(value.record);
+          if (value.mode === "local" && value.course?.modules?.length === 14)
+            cached = value;
+        }
+      } catch {
+        /* No sobrescribir un registro ilegible. */
+      }
+      try {
+        const fresh = await api();
+        if (!active) return;
+        if (fresh.record) setModel(fresh);
+        else setModel(cached ?? fresh);
+        const record = fresh.record ?? cached?.record;
+        const pending = record ? readPending(record.id) : null;
+        if (pending) {
+          queue.current = pending;
+          setQueued(true);
+        }
+      } catch (e) {
+        if (active) {
+          if (cached) {
+            setModel(cached);
+            const pending = readPending(cached.record!.id);
+            if (pending) {
+              queue.current = pending;
+              setQueued(true);
             }
-          : undefined,
-      );
-      const data = await r.json();
-      if (!r.ok) throw Error(data.error ?? "No se pudo conectar con AEC.");
-      return data as T;
-    },
-    [authFetch],
-  );
-  const applyState = useCallback((data: AecState) => {
-    setState(data);
-    const key = data.userId + ":" + data.enrollment?.id;
-    if (!data.enrollment || !data.course || resumedEnrollment.current === key)
-      return;
-    resumedEnrollment.current = key;
-    const next = data.course.modules.find(
-      (lesson) =>
-        unlocked(
-          data.course!,
-          data.mastered,
-          lesson.id,
-          data.enrollment!.selected,
-        ) && lesson.questions.some((item) => !data.mastered.includes(item.id)),
-    );
-    const previous = data.course.modules.find((lesson) =>
-      lesson.questions.some((item) => item.id === data.history[0]?.item_id),
-    );
-    const resume = next ?? previous ?? data.course.modules[0];
-    setModule(resume.id);
-    setQuestion(
-      resume.questions.find((item) => !data.mastered.includes(item.id))?.id ??
-        "",
-    );
-    setCase("");
-    setCaseDirty(false);
-    setFeedback(null);
+          } else
+            setError(
+              e instanceof Error
+                ? e.message
+                : "No se pudo abrir el contenido del curso.",
+            );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
-  const refresh = useCallback(async () => {
-    const generation = ++requestGeneration.current;
-    const data = await request<AecState>();
-    if (generation === requestGeneration.current) applyState(data);
-    return data;
-  }, [request, applyState]);
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    void fetch("/api/aec?view=status", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (active) setPublicAvailability(data);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [enabled]);
-  const userId = session?.user.id;
-  useEffect(() => {
-    if (!enabled || !userId) return;
-    let active = true;
-    void refresh().catch((e) => {
-      if (active) setError(e.message);
-    });
-    return () => {
-      active = false;
-    };
-  }, [enabled, userId, refresh]);
-  async function run(action: () => Promise<void>) {
-    setPending(true);
+  const r = model?.record,
+    course = model?.course,
+    lesson = course?.modules.find((m) => m.id === r?.position.moduleId),
+    q = lesson?.questions.find((q) => q.id === r?.position.itemId),
+    community = communities.find((c) => c.id === r?.position.community),
+    latestCase = r?.cases
+      .filter((c) => c.community === r.position.community)
+      .at(-1);
+  async function start(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
     setError("");
     try {
-      await action();
+      const fullName = learnerName.parse(name);
+      const source = model ?? (await api());
+      if (!source.course)
+        throw Error("Falta incorporar el contenido del curso.");
+      if (source.mode === "local") {
+        const next = {
+          ...source,
+          record: newLearningRecord(
+            source.course,
+            source.releaseId,
+            crypto.randomUUID(),
+            fullName,
+            new Date().toISOString(),
+          ),
+        };
+        localSnapshot(next);
+        setModel(next);
+      } else setModel(await api({ action: "start", name: fullName }));
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "No se pudo completar la operación.",
-      );
+      setError(e instanceof Error ? e.message : "No se pudo iniciar.");
     } finally {
-      setPending(false);
+      setBusy(false);
     }
   }
-  const safeState = state?.userId === userId ? state : null,
-    d = safeState?.course,
-    e = safeState?.enrollment,
-    mastered = safeState?.mastered ?? [],
-    m = d?.modules.find((m) => m.id === moduleId),
-    q =
-      m?.questions.find((q) => q.id === questionId) ??
-      m?.questions.find((q) => !mastered.includes(q.id)) ??
-      m?.questions[0],
-    available = Boolean(enabled && safeState?.available.enabled && d);
-  const refs = (references: Array<{ sourceId: string; locator: string }>) => (
-    <ul className={styles.refs}>
-      {references.map((r, i) => (
-        <li key={i}>
-          {d?.sources.find((s) => s.id === r.sourceId)?.title ?? r.sourceId} —{" "}
-          {r.locator}
-        </li>
-      ))}
-    </ul>
-  );
-  const openModule = (id: string, discardConfirmed = false) => {
+  async function send(
+    command: LearningCommand,
+    retry = false,
+  ): Promise<boolean> {
+    const old = model;
+    if (!old?.record) return false;
+    setBusy(true);
+    setError("");
+    try {
+      if (queue.current && !retry)
+        throw Error(
+          "Hay un envío pendiente. Confírmalo con «Reintentar envío» antes de continuar.",
+        );
+      const pending = retry
+        ? queue.current!
+        : { recordId: old.record.id, expected: old.record.revision, command };
+      queue.current = pending;
+      try {
+        localStorage.setItem(pendingKey, JSON.stringify(pending));
+      } catch {
+        if (old.mode === "local")
+          throw Error(
+            "Habilita el almacenamiento del navegador para conservar tu avance.",
+          );
+      }
+      setQueued(true);
+      let next: LearningTransport, grade: Grade | undefined;
+      if (old.mode === "local") {
+        const onDisk = localStorage.getItem(localKey);
+        if (onDisk) {
+          const current = JSON.parse(onDisk).record;
+          if (
+            current.id !== old.record.id ||
+            current.revision !== old.record.revision
+          )
+            throw Error(
+              "El avance local cambió en otra pestaña. Recarga la página antes de continuar.",
+            );
+        }
+        if (command.action === "attempt")
+          grade = (
+            await api({
+              action: "grade",
+              releaseId: old.releaseId,
+              itemId: command.itemId,
+              response: command.response,
+            })
+          ).grade;
+        next = {
+          ...old,
+          record: applyLearning(
+            old.course,
+            old.record,
+            command,
+            new Date().toISOString(),
+            grade,
+          ),
+        };
+        localSnapshot(next);
+      } else {
+        next = await api({
+          action: "command",
+          expected: pending.expected,
+          command,
+        });
+        grade = next.grade;
+      }
+      setModel(next);
+      setFeedback(command.action === "attempt" ? (grade ?? null) : null);
+      queue.current = null;
+      try {
+        localStorage.removeItem(pendingKey);
+      } catch {}
+      setQueued(false);
+      setSaved(
+        old.mode === "local"
+          ? "Avance guardado en este navegador."
+          : "Avance confirmado en Microrealidades.",
+      );
+      if (command.action !== "attempt") focusLesson();
+      return true;
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "No se pudo confirmar el envío.",
+      );
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  function move(action: "next" | "back" | "communities") {
+    void send({ action, requestKey: crypto.randomUUID() });
+  }
+  async function reconcile() {
+    if (!queue.current) return;
+    download(
+      JSON.stringify(queue.current, null, 2),
+      "application/json",
+      "AEC-envio-pendiente.json",
+    );
+    setBusy(true);
+    try {
+      const latest =
+        model?.mode === "local"
+          ? JSON.parse(localStorage.getItem(localKey) ?? "null")
+          : await api();
+      if (!latest?.record)
+        throw Error(
+          "No se pudo recuperar el registro; conservaste una copia del envío.",
+        );
+      setModel(latest);
+      queue.current = null;
+      try {
+        localStorage.removeItem(pendingKey);
+      } catch {}
+      setQueued(false);
+      setError("");
+      setFeedback(null);
+      setSaved(
+        "Se descargó una copia del envío pendiente y se abrió el último avance confirmado. Revísalo antes de continuar.",
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo actualizar.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function reset() {
     if (
-      caseDirty &&
-      !discardConfirmed &&
-      !window.confirm("¿Descartar la reflexión que todavía no has enviado?")
+      !window.confirm(
+        "¿Comenzar como otra persona en este navegador? Descarga primero tu registro. Los avances remotos ya confirmados no se eliminan.",
+      )
     )
       return;
-    setCaseDirty(false);
-    setModule(id);
-    const first = d?.modules
-      .find((m) => m.id === id)
-      ?.questions.find((q) => !mastered.includes(q.id));
-    setQuestion(first?.id ?? "");
-    setFeedback(null);
-    setCase("");
-    setSaved("");
+    setBusy(true);
+    try {
+      await api({ action: "reset" });
+      localStorage.removeItem(localKey);
+      localStorage.removeItem(pendingKey);
+      queue.current = null;
+      setQueued(false);
+      setModel(await api());
+      setFeedback(null);
+      setSaved("");
+      setName("");
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "No se pudo cerrar el recorrido.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  const references = (refs: Array<{ sourceId: string; locator: string }>) => (
+    <details className={styles.references}>
+      <summary>Consultar fuentes de esta lección</summary>
+      <ul>
+        {refs.map((ref, i) => (
+          <li key={i}>
+            {course?.sources.find((s) => s.id === ref.sourceId)?.title} —{" "}
+            {ref.locator}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+  const output = (html: boolean) => {
+    if (!r || !course) return;
+    download(
+      html
+        ? learningHtml(r, course, model!.mode)
+        : JSON.stringify(learningExport(r, course, model!.mode), null, 2),
+      html ? "text/html;charset=utf-8" : "application/json",
+      "AEC-registro-formativo." + (html ? "html" : "json"),
+    );
   };
   return (
-    <section className={styles.root} aria-labelledby="aec-welcome">
-      <p className={styles.eyebrow}>
-        AEC · Proyecto 01 · Educación y comunidad
-      </p>
-      <h2 id="aec-welcome">
-        Aprender a acompañar,
-        <br />
-        construir en comunidad.
-      </h2>
-      <div className={styles.intro}>
-        <p>
-          El Acompañamiento Educativo Crítico es una propuesta orientada a
-          comprender, acompañar y fortalecer los procesos educativos desde las
-          realidades concretas de las personas y sus comunidades.
-        </p>
-        <p>
-          Este curso ofrece una introducción al Escultismo Crítico Popular para
-          quienes se incorporan a nuestros espacios educativos mediante el
-          servicio social, las prácticas profesionales o la colaboración
-          comunitaria.
-        </p>
-        <p>
-          La propuesta del AEC se encuentra en desarrollo. El curso es
-          formativo: no es una evaluación psicológica, no acredita competencia
-          profesional y no autoriza por sí solo a trabajar con menores.
-        </p>
-      </div>
-      <div className={styles.actions}>
-        <a className={styles.button} href="#aec-learning">
-          {available ? "Acceder al curso" : "Consultar la ruta de aprendizaje"}
-        </a>
-        <a className={styles.secondary} href="#aec-sources">
-          Fuentes documentales
-        </a>
-      </div>
-      <p>
-        55–65 minutos estimados: 35–40 de tronco común y 20–25 de una
-        especialización. Puedes realizar más comunidades sin repetir los
-        contenidos comunes.
-      </p>
-      {!(
-        safeState?.available.sourceReady || publicAvailability?.sourceReady
-      ) && (
-        <p className={styles.notice}>
-          <strong>Curso en preparación documental.</strong> El temario está
-          disponible para consulta. Las actividades y los casos se habilitarán
-          tras el cotejo de fuentes y la revisión del equipo educativo.
-        </p>
-      )}
-      <div className={styles.route}>
-        <div>
-          <h3>Tronco común</h3>
-          <p>Seis módulos obligatorios · 18 reactivos previstos.</p>
-          <ol className={styles.sequence}>
-            {commonModules.map((v) => (
-              <li key={v.id}>
-                <h4>{v.title}</h4>
-                <small>{v.count} reactivos</small>
-                <ul>
-                  {v.topics.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-                {v.id === "proteccion" && (
-                  <p className={styles.notice}>
-                    Las cinco actividades de protección deben comprenderse
-                    correctamente antes de avanzar. Los procedimientos concretos
-                    se cotejarán con las políticas institucionales.
-                  </p>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <h3>Una comunidad, distintos caminos</h3>
-          <p>
-            Dos módulos y ocho reactivos por comunidad, más un caso integrador.
-          </p>
-          <div className={styles.communities}>
-            {communities.map((c) => (
-              <article className={styles.community} key={c.id}>
-                <h4>{c.name}</h4>
-                <p>
-                  {d?.communityAges[c.id] ?? c.ages} · referencia orientativa
-                  sujeta a revisión del CDE.
-                </p>
-                <ul>
-                  {c.topics.map((t) => (
-                    <li key={t}>{t}</li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div id="aec-learning" className={styles.workspace}>
-        <h3>Tu recorrido formativo</h3>
-        {loading ? (
-          <p role="status">Comprobando Micro ID…</p>
-        ) : !session ? (
+    <section className={styles.root} aria-labelledby="aec-title">
+      <div className={styles.shell}>
+        <Link className={styles.backLink} href="/proyectos">
+          ← Proyectos
+        </Link>
+        <p className={styles.kicker}>AEC · Acompañamiento Educativo Crítico</p>
+        {!r ? (
           <>
-            <p>
-              Micro ID permite continuar y conservar tu avance de forma privada.
-              No requiere contratar MicroHub ni una evaluación de MicroTalento.
+            <h1 id="aec-title">
+              Inducción al
+              <br />
+              <span>Escultismo Crítico Popular.</span>
+            </h1>
+            <p className={styles.lead}>
+              Bienvenida al Escultismo Crítico Popular. Una inducción para
+              quienes se incorporan mediante servicio social, prácticas
+              profesionales o colaboración comunitaria.
             </p>
-            {enabled && (
-              <Link
-                className={styles.button}
-                href={
-                  "/ingresar?next=" +
-                  encodeURIComponent(AEC_PATH + "#aec-learning")
-                }
+            <p className={styles.duration}>
+              55–65 minutos · Tronco común y una comunidad
+            </p>
+            <form className={styles.welcome} onSubmit={start}>
+              <Field className={styles.field}>
+                Nombre completo del participante
+                <input
+                  autoComplete="name"
+                  name="fullName"
+                  maxLength={160}
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Field>
+              <p className={styles.storage}>
+                {model?.storageNotice ??
+                  "Usaremos tu nombre para identificar tu avance y tu registro formativo. No necesitas cuenta, correo ni contraseña."}
+              </p>
+              <button
+                className={styles.primary}
+                disabled={loading || busy}
+                type="submit"
               >
-                Ingresar con Micro ID
-              </Link>
-            )}
+                {busy ? "Iniciando…" : "Comenzar curso"}
+              </button>
+            </form>
+            <p className={styles.pilot}>
+              Versión piloto formativa · Adaptación de los documentos
+              disponibles; pendiente de revisión institucional definitiva.
+            </p>
           </>
         ) : (
           <>
-            <p>
-              El avance se guarda en tu registro privado únicamente después de
-              la confirmación. No se almacena en el navegador ni constituye un
-              expediente psicológico.
-            </p>
-            <div className={styles.actions}>
-              {enabled && (
-                <button
-                  className={styles.secondary}
-                  disabled={pending}
-                  onClick={() =>
-                    void run(async () => {
-                      await refresh();
-                    })
-                  }
-                >
-                  Actualizar mi registro
-                </button>
-              )}
+            <div className={styles.topline}>
+              <div>
+                <h1 id="aec-title">Tu recorrido, {r.name}.</h1>
+                <p className={styles.storage}>
+                  {model?.mode === "local"
+                    ? "Guardado en este navegador"
+                    : "Registro privado en Microrealidades"}{" "}
+                  · versión {r.version}
+                </p>
+              </div>
               <button
-                className={styles.secondary}
-                disabled={pending}
-                onClick={() =>
-                  void run(async () => saveFile(await request("?view=export")))
-                }
+                className={styles.textButton}
+                onClick={() => output(false)}
               >
-                Exportar mi registro formativo
+                Descargar avance
               </button>
-              {safeState?.role && (
-                <button
-                  className={styles.secondary}
-                  disabled={pending}
-                  onClick={() =>
-                    void run(async () =>
-                      setAdmin(await request<AecAdmin>("?view=admin")),
-                    )
-                  }
-                >
-                  Seguimiento del responsable AEC
-                </button>
-              )}
             </div>
-            {available && !e && (
-              <button
-                className={styles.button}
-                disabled={pending}
-                onClick={() =>
-                  void run(async () => {
-                    applyState(
-                      await request<AecState>("", { action: "enroll" }),
-                    );
-                  })
-                }
-              >
-                Comenzar inducción
-              </button>
-            )}
-          </>
-        )}
-        {error && (
-          <p role="alert" className={`${styles.notice} ${styles.error}`}>
-            {error} El registro previamente confirmado permanece guardado.
-          </p>
-        )}
-        {d && e && (
-          <>
-            <p>
-              <strong>
-                {mastered.length} de {18 + Math.max(1, e.selected.length) * 8}{" "}
-                reactivos comprendidos en las rutas seleccionadas.
-              </strong>{" "}
-              No es una puntuación de aptitud.
-            </p>
+            <div className={styles.progressLabel}>
+              <span>
+                {r.mastered.length} de {18 + Math.max(1, r.selected.length) * 8}{" "}
+                actividades comprendidas
+              </span>
+              <span>
+                {completedModules(course!, r).length} módulos completados
+              </span>
+            </div>
             <progress
               className={styles.progress}
-              max={18 + Math.max(1, e.selected.length) * 8}
-              value={mastered.length}
-              aria-label="Reactivos comprendidos"
+              max={18 + Math.max(1, r.selected.length) * 8}
+              value={r.mastered.length}
+              aria-label="Progreso del curso"
             />
-            <p>
-              Inicio: {new Date(e.started_at).toLocaleString("es-MX")} · versión{" "}
-              {d.version}.
-            </p>
-            <div className={styles.layout}>
-              <nav
-                className={styles.navigation}
-                aria-label="Módulos del curso AEC"
-              >
-                {d.modules
-                  .filter(
-                    (v) =>
-                      v.community === null || e.selected.includes(v.community),
-                  )
-                  .map((v) => (
-                    <button
-                      type="button"
-                      key={v.id}
-                      aria-current={m?.id === v.id}
-                      disabled={!unlocked(d, mastered, v.id, e.selected)}
-                      onClick={() => openModule(v.id)}
-                    >
-                      {v.title} ·{" "}
-                      {v.questions.every((q) => mastered.includes(q.id))
-                        ? "Completado"
-                        : unlocked(d, mastered, v.id, e.selected)
-                          ? "Disponible"
-                          : "Pendiente"}
-                    </button>
-                  ))}
-              </nav>
-              <section className={styles.lesson} aria-live="polite">
-                {m && unlocked(d, mastered, m.id, e.selected) && (
-                  <>
-                    <h3>{m.title}</h3>
-                    <p>
-                      <strong>Objetivo:</strong> {m.objective}
-                    </p>
-                    {m.content.map((c, i) => (
-                      <div className={styles.content} key={i}>
-                        <span className={styles.kind}>
-                          {
-                            {
-                              documented: "Contenido documentado",
-                              institutional: "Normativa institucional",
-                              aec_proposal: "Propuesta en desarrollo del AEC",
-                              own_example: "Ejemplo pedagógico propio",
-                            }[c.kind]
-                          }
-                        </span>
-                        <p>{c.text}</p>
-                        {refs(c.references)}
+            <p className={styles.storage}>{model?.storageNotice}</p>
+            {course &&
+              lesson &&
+              (r.position.stage === "lesson" ||
+                r.position.stage === "activity") && (
+                <article className={styles.lesson} aria-live="polite">
+                  <p className={styles.kicker}>
+                    {lesson.community ? community?.name : "Tronco común"} ·
+                    Lección{" "}
+                    {course.modules
+                      .filter((m) => m.community === lesson.community)
+                      .findIndex((m) => m.id === lesson.id) + 1}{" "}
+                    de {lesson.community ? 2 : 6}
+                  </p>
+                  <h2 data-aec-focus tabIndex={-1}>
+                    {lesson.title}
+                  </h2>
+                  {r.position.stage === "lesson" ? (
+                    <>
+                      <p className={styles.objective}>
+                        <strong>Al terminar podrás:</strong> {lesson.objective}
+                      </p>
+                      <div
+                        className={styles.visual}
+                        aria-label="Ruta de aprendizaje"
+                      >
+                        <span>Comprender</span>
+                        <i aria-hidden="true">→</i>
+                        <span>Relacionar</span>
+                        <i aria-hidden="true">→</i>
+                        <span>Actuar</span>
                       </div>
-                    ))}
-                    {q && (
+                      {lesson.content.map((part, i) => (
+                        <section
+                          key={i}
+                          className={
+                            part.kind === "own_example"
+                              ? styles.example
+                              : styles.content
+                          }
+                        >
+                          {part.kind === "own_example" && (
+                            <h3>Una situación para pensar</h3>
+                          )}
+                          <p>{part.text}</p>
+                        </section>
+                      ))}
+                      {references(lesson.content.flatMap((c) => c.references))}
+                      <div className={styles.actions}>
+                        <button
+                          className={styles.secondary}
+                          disabled={busy || queued || lesson.id === "historia"}
+                          onClick={() => move("back")}
+                        >
+                          Anterior
+                        </button>
+                        <button
+                          className={styles.primary}
+                          disabled={busy || queued}
+                          onClick={() => move("next")}
+                        >
+                          Empezar actividades
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    q && (
                       <>
-                        <p className={styles.tag}>
-                          Actividad{" "}
-                          {m.questions.findIndex((v) => v.id === q.id) + 1} de{" "}
-                          {m.questions.length}
-                          {mastered.includes(q.id) ? " · Comprendida" : ""}
+                        <p className={styles.activityCount}>
+                          Actividad {lesson.questions.indexOf(q) + 1} de{" "}
+                          {lesson.questions.length}
                         </p>
                         <AecActivity
-                          key={q.id}
+                          key={q.id + ":" + r.id}
                           question={q}
-                          pending={pending}
-                          onSubmit={(response) =>
-                            void run(async () => {
-                              const serialized = JSON.stringify({
-                                itemId: q.id,
-                                response,
-                              });
-                              if (retry.current?.serialized !== serialized)
-                                retry.current = {
-                                  serialized,
-                                  key: crypto.randomUUID(),
-                                };
-                              const result = await request<
-                                NonNullable<typeof feedback>
-                              >("", {
-                                action: "attempt",
-                                enrollmentId: e.id,
-                                itemId: q.id,
-                                response,
-                                requestKey: retry.current.key,
-                              });
-                              setQuestion(q.id);
-                              setFeedback(result);
-                              await refresh();
-                              retry.current = null;
-                              setSaved("Avance confirmado en el servidor.");
-                            })
+                          initialValue={
+                            r.attempts.filter((a) => a.itemId === q.id).at(-1)
+                              ?.response
                           }
+                          pending={busy || queued}
+                          onSubmit={(response) => {
+                            void send({
+                              action: "attempt",
+                              itemId: q.id,
+                              response,
+                              requestKey: crypto.randomUUID(),
+                            });
+                          }}
                         />
-                        {feedback && (
-                          <div
-                            className={`${styles.feedback} ${feedback.understood ? "" : styles.error}`}
-                            role="status"
-                          >
+                        {feedback ? (
+                          <div className={styles.feedback} role="status">
                             <strong>
                               {feedback.understood
                                 ? "Comprendido."
                                 : "Podemos revisarlo de nuevo."}
                             </strong>
                             <p>{feedback.feedback}</p>
-                            {refs(feedback.references)}
-                            <p>
-                              La retroalimentación es educativa; puedes volver a
-                              intentarlo sin penalización.
-                            </p>
+                            {references(feedback.references)}
                           </div>
+                        ) : (
+                          r.mastered.includes(q.id) && (
+                            <p className={styles.feedback}>
+                              Esta actividad ya quedó comprendida. Puedes
+                              revisarla o continuar.
+                            </p>
+                          )
                         )}
-                        <p role="status">{saved}</p>
                         <div className={styles.actions}>
-                          {m.questions.some((v) => !mastered.includes(v.id)) ? (
-                            <button
-                              className={styles.secondary}
-                              disabled={pending || !mastered.includes(q.id)}
-                              onClick={() => {
-                                setQuestion(
-                                  m.questions.find(
-                                    (v) => !mastered.includes(v.id),
-                                  )?.id ?? "",
-                                );
-                                setFeedback(null);
-                              }}
-                            >
-                              Continuar con la siguiente actividad
-                            </button>
-                          ) : (
-                            <>
-                              <p>Módulo completado.</p>
-                              {d.modules
-                                .filter((v) => v.community === m.community)
-                                .findIndex((v) => v.id === m.id) <
-                                d.modules.filter(
-                                  (v) => v.community === m.community,
-                                ).length -
-                                  1 && (
-                                <button
-                                  className={styles.button}
-                                  onClick={() =>
-                                    openModule(
-                                      d.modules.filter(
-                                        (v) => v.community === m.community,
-                                      )[
-                                        d.modules
-                                          .filter(
-                                            (v) => v.community === m.community,
-                                          )
-                                          .findIndex((v) => v.id === m.id) + 1
-                                      ].id,
-                                    )
-                                  }
-                                >
-                                  Continuar al siguiente módulo
-                                </button>
-                              )}
-                            </>
-                          )}
+                          <button
+                            className={styles.secondary}
+                            disabled={busy || queued}
+                            onClick={() => move("back")}
+                          >
+                            Anterior
+                          </button>
+                          <button
+                            className={styles.primary}
+                            disabled={
+                              busy || queued || !r.mastered.includes(q.id)
+                            }
+                            onClick={() => move("next")}
+                          >
+                            Continuar
+                          </button>
                         </div>
                       </>
-                    )}
-                  </>
-                )}
-              </section>
-            </div>
-            {complete(d, mastered, null) && (
-              <section className={styles.workspace}>
-                <h3>Selecciona tu comunidad educativa</h3>
+                    )
+                  )}
+                </article>
+              )}
+            {r.position.stage === "communities" && (
+              <section className={styles.lesson}>
+                <h2 data-aec-focus tabIndex={-1}>
+                  ¿En qué comunidad vas a acompañar?
+                </h2>
                 <p>
-                  Elige la comunidad a la que te incorporas.{" "}
-                  {e.primary_community
-                    ? "La asignación principal es " +
-                      communities.find((c) => c.id === e.primary_community)
-                        ?.name +
-                      "."
-                    : ""}{" "}
-                  Después podrás añadir otras especializaciones.
+                  Ya completaste el tronco común. Elige la comunidad asignada;
+                  podrás cursar otras después sin repetirlo.
                 </p>
                 <div className={styles.communities}>
                   {communities.map((c) => (
-                    <div className={styles.community} key={c.id}>
-                      <h4>{c.name}</h4>
+                    <article key={c.id}>
+                      <h3>{c.name}</h3>
                       <p>
-                        {d.communityAges[c.id]} · edades orientativas en
-                        revisión.
+                        {course?.communityAges[c.id]} · referencia orientativa
+                        en revisión.
+                      </p>
+                      <p>
+                        {r.cases.some((k) => k.community === c.id)
+                          ? "Recorrido completado; puedes repasarlo."
+                          : "Dos lecciones, ocho actividades y un caso."}
                       </p>
                       <button
-                        type="button"
-                        className={styles.secondary}
-                        disabled={pending}
-                        onClick={() =>
-                          void run(async () => {
-                            if (
-                              caseDirty &&
-                              !window.confirm(
-                                "¿Descartar la reflexión que todavía no has enviado?",
-                              )
-                            )
-                              return;
-                            const next = await request<AecState>("", {
-                              action: "select",
-                              enrollmentId: e.id,
-                              community: c.id,
-                            });
-                            setState(next);
-                            openModule(c.id + "-identidad", true);
-                          })
-                        }
+                        className={styles.primary}
+                        disabled={busy || queued}
+                        onClick={() => {
+                          void send({
+                            action: "select",
+                            community: c.id,
+                            requestKey: crypto.randomUUID(),
+                          });
+                        }}
                       >
-                        {e.selected.includes(c.id)
-                          ? "Continuar esta comunidad"
-                          : "Seleccionar comunidad"}
+                        Elegir {c.id[0].toUpperCase() + c.id.slice(1)}
                       </button>
-                      {e.selected.includes(c.id) &&
-                        complete(d, mastered, c.id) && (
-                          <button
-                            type="button"
-                            className={styles.button}
-                            onClick={() => {
-                              if (
-                                caseDirty &&
-                                !window.confirm(
-                                  "¿Descartar la reflexión sin enviar?",
-                                )
-                              )
-                                return;
-                              setCaseDirty(false);
-                              setCase(c.id);
-                            }}
-                          >
-                            Abrir caso integrador
-                          </button>
-                        )}
-                    </div>
+                    </article>
                   ))}
                 </div>
-              </section>
-            )}
-            {selectedCase && (
-              <AecCaseForm
-                key={
-                  selectedCase +
-                  ":" +
-                  (safeState?.cases.find((k) => k.community === selectedCase)
-                    ?.revision ?? 0)
-                }
-                definition={d.cases.find((c) => c.community === selectedCase)!}
-                previous={safeState!.cases.find(
-                  (c) => c.community === selectedCase,
-                )}
-                pending={pending}
-                onDirty={setCaseDirty}
-                onSubmit={async (reflection, criteria, requestKey) => {
-                  setPending(true);
-                  setError("");
-                  try {
-                    await request("", {
-                      action: "case.submit",
-                      enrollmentId: e.id,
-                      community: selectedCase,
-                      reflection,
-                      criteria,
-                      requestKey,
-                      expected:
-                        safeState?.cases.find(
-                          (c) => c.community === selectedCase,
-                        )?.revision ?? 0,
-                    });
-                    setCaseDirty(false);
-                    await refresh();
-                    setSaved("Caso recibido; pendiente de revisión educativa.");
-                    return true;
-                  } catch (error) {
-                    setError(
-                      error instanceof Error
-                        ? error.message
-                        : "No se confirmó el envío. Conserva tu reflexión y reintenta.",
-                    );
-                    return false;
-                  } finally {
-                    setPending(false);
-                  }
-                }}
-              />
-            )}
-            {safeState!.cases.length > 0 && (
-              <section className={styles.workspace}>
-                <h3>Resumen de formación y casos</h3>
-                <p>
-                  Tronco común:{" "}
-                  {complete(d, mastered, null) ? "completado" : "pendiente"}. La
-                  comprensión de actividades no equivale a una acreditación
-                  profesional ni a autorización para trabajar con menores.
-                </p>
-                {e.selected.map((c) => {
-                  const k = safeState!.cases.find((k) => k.community === c);
-                  return (
-                    <p key={c}>
-                      {communities.find((v) => v.id === c)?.name}:{" "}
-                      {complete(d, mastered, c)
-                        ? "8 actividades comprendidas"
-                        : "actividades pendientes"}{" "}
-                      ·{" "}
-                      {k
-                        ? k.status === "pending"
-                          ? "Caso pendiente de revisión"
-                          : k.status === "reviewed"
-                            ? "Caso revisado"
-                            : "Se solicitaron ajustes"
-                        : "Caso sin enviar"}
-                      {k?.review ? " — " + k.review : ""}
-                    </p>
-                  );
-                })}
                 <button
                   className={styles.secondary}
-                  onClick={() =>
-                    void run(async () =>
-                      saveFile(await request("?view=export")),
-                    )
-                  }
+                  disabled={busy || queued}
+                  onClick={() => move("back")}
                 >
-                  Descargar resumen formativo
+                  Volver al tronco común
                 </button>
               </section>
             )}
-            <details>
-              <summary>
-                Historial de aprendizaje ({safeState!.history.length} registros
-                recientes)
-              </summary>
-              {safeState!.history.map((h) => (
-                <p key={h.id}>
-                  {h.item_id} ·{" "}
-                  {h.understood ? "Comprendido" : "Concepto por revisar"} ·{" "}
-                  {new Date(h.created_at).toLocaleString("es-MX")}
+            {r.position.stage === "case" && course && r.position.community && (
+              <AecLearningCase
+                key={r.id + ":" + r.position.community}
+                record={r}
+                definition={
+                  course.cases.find(
+                    (c) => c.community === r.position.community,
+                  )!
+                }
+                disabled={busy || queued}
+                onBack={() => move("back")}
+                onSubmit={(command) => send(command)}
+                onError={setError}
+              />
+            )}
+            {r.position.stage === "complete" && (
+              <section className={styles.lesson}>
+                <p className={styles.kicker}>Recorrido formativo completado</p>
+                <h2 data-aec-focus tabIndex={-1}>
+                  Gracias por construir comunidad, {r.name}.
+                </h2>
+                <p>
+                  Completaste el tronco común y la especialización de{" "}
+                  <strong>{community?.name}</strong>: 26 actividades y un caso
+                  práctico.
                 </p>
-              ))}
-            </details>
+                <div className={styles.example}>
+                  <h3>Tu reflexión final</h3>
+                  <p>{latestCase?.finalReflection || latestCase?.reflection}</p>
+                  <p>
+                    {latestCase?.review ??
+                      "Tu caso queda disponible para la revisión educativa correspondiente cuando está guardado de forma remota."}
+                  </p>
+                </div>
+                <p className={styles.pilot}>
+                  Este registro no constituye una certificación oficial ni una
+                  autorización para trabajar con menores. La evaluación es
+                  formativa y no diagnóstica.
+                </p>
+                <div className={styles.actions}>
+                  <button
+                    className={styles.primary}
+                    onClick={() => output(true)}
+                  >
+                    Descargar registro formativo
+                  </button>
+                  <button
+                    className={styles.secondary}
+                    disabled={busy || queued}
+                    onClick={() => move("communities")}
+                  >
+                    Cursar otra comunidad
+                  </button>
+                  <button
+                    className={styles.textButton}
+                    onClick={() => output(false)}
+                  >
+                    Descargar datos del avance
+                  </button>
+                </div>
+              </section>
+            )}
+            <p className={styles.saved} role="status">
+              {saved}
+            </p>
+            <button
+              className={styles.textButton}
+              onClick={() => {
+                void reset();
+              }}
+              disabled={busy}
+            >
+              Comenzar como otra persona
+            </button>
           </>
         )}
-        {admin && admin.userId === userId && (
-          <AecResponsible
-            data={admin}
-            pending={pending}
-            command={async (body) => {
-              await request("", body);
-              setAdmin(await request<AecAdmin>("?view=admin"));
-            }}
-            onError={(message) => setError(message)}
-          />
+        {loading && <p role="status">Abriendo el curso…</p>}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
         )}
-      </div>
-      <section id="aec-sources" className={styles.workspace}>
-        <h3>Fuentes y estado documental</h3>
-        <p>
-          {d
-            ? "Referencias incorporadas en esta versión formativa. Consulta la localización de cada fuente."
-            : "Las referencias siguientes fueron indicadas por el responsable del proyecto. Su edición, localización, autorizaciones y correspondencia con el prototipo requieren cotejo antes de habilitar el curso."}
-        </p>
-        <ol>
-          {requestedSources.map(([id, title]) => (
-            <li key={id}>
-              {d?.sources.find((s) => s.id === id)?.title ?? title} —{" "}
-              {d?.sources.find((s) => s.id === id)?.locator ??
-                "Documento pendiente de cotejo."}
-            </li>
-          ))}
-        </ol>
-        <p>
-          Los rangos de edad solicitados son orientativos y permanecen
-          configurables: se han informado diferencias entre documentos. El
-          equipo del CDE deberá revisarlos.
-        </p>
-        <p>
-          El AEC es una propuesta en desarrollo distinta de la autoría de los
-          documentos del Escultismo Crítico Popular. No se atribuyen sus
-          propuestas metodológicas a autores de otros materiales. No se
-          distribuyen libros íntegros desde esta página.
-        </p>
-      </section>
-    </section>
-  );
-}
-function AecCaseForm({
-  definition,
-  previous,
-  pending,
-  onSubmit,
-  onDirty,
-}: {
-  definition: PublicAecCourse["cases"][number];
-  previous?: AecCase;
-  pending: boolean;
-  onDirty: (value: boolean) => void;
-  onSubmit: (
-    reflection: string,
-    criteria: Record<string, boolean>,
-    requestKey: string,
-  ) => Promise<boolean>;
-}) {
-  const [reflection, setReflection] = useState(previous?.reflection ?? ""),
-    [checks, setChecks] = useState<Record<string, boolean>>({}),
-    [dirty, setDirty] = useState(false),
-    requestKey = useRef(crypto.randomUUID());
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) {
-        event.preventDefault();
-        event.returnValue = "";
-      }
-    };
-    const warnLink = (event: MouseEvent) => {
-      const anchor =
-        event.target instanceof Element
-          ? event.target.closest("a[href]")
-          : null;
-      if (
-        !dirty ||
-        !anchor ||
-        anchor.getAttribute("href")?.startsWith("#") ||
-        anchor.getAttribute("target") === "_blank" ||
-        anchor.hasAttribute("download")
-      )
-        return;
-      if (
-        !window.confirm(
-          "¿Salir sin enviar la reflexión? El texto aún no está guardado.",
-        )
-      ) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    };
-    window.addEventListener("beforeunload", warn);
-    document.addEventListener("click", warnLink, true);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      document.removeEventListener("click", warnLink, true);
-    };
-  }, [dirty]);
-  return (
-    <section className={styles.case}>
-      <h3>{definition.title}</h3>
-      <p>{definition.prompt}</p>
-      <p className={styles.notice}>
-        Reflexiona sobre el caso ficticio. No incluyas nombres, diagnósticos,
-        datos de contacto ni información identificable de menores o familias. La
-        revisión corresponde al responsable educativo.
-      </p>
-      <AecField className={styles.field}>
-        Reflexión escrita del caso
-        <textarea
-          maxLength={6000}
-          minLength={40}
-          value={reflection}
-          onChange={(e) => {
-            setReflection(e.target.value);
-            setDirty(true);
-            onDirty(true);
-            requestKey.current = crypto.randomUUID();
-          }}
-        />
-      </AecField>
-      {definition.criteria.map((c) => (
-        <label className={styles.check} key={c.id}>
-          <input
-            type="checkbox"
-            checked={checks[c.id] ?? false}
-            onChange={(e) => {
-              setChecks((v) => ({ ...v, [c.id]: e.target.checked }));
-              setDirty(true);
-              onDirty(true);
-              requestKey.current = crypto.randomUUID();
-            }}
-          />
-          {c.label}
-        </label>
-      ))}
-      <button
-        className={styles.button}
-        disabled={
-          pending ||
-          reflection.trim().length < 40 ||
-          !definition.criteria.every((c) => checks[c.id])
-        }
-        onClick={async () => {
-          if (await onSubmit(reflection, checks, requestKey.current)) {
-            setDirty(false);
-            onDirty(false);
-          }
-        }}
-      >
-        Enviar reflexión a revisión educativa
-      </button>
-      <p>El envío no genera una certificación oficial de la CCEP.</p>
-    </section>
-  );
-}
-function AecResponsible({
-  data,
-  pending,
-  command,
-  onError,
-}: {
-  data: AecAdmin;
-  pending: boolean;
-  command: (body: Record<string, unknown>) => Promise<void>;
-  onError: (message: string) => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  async function run(body: Record<string, unknown>) {
-    setBusy(true);
-    try {
-      await command(body);
-    } catch (e) {
-      onError(
-        e instanceof Error ? e.message : "No se pudo guardar la revisión.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <section className={styles.workspace}>
-      <h3>Seguimiento del responsable AEC</h3>
-      <p>
-        Datos privados de formación. La autorización se limita a este proyecto y
-        no concede acceso a herramientas psicológicas.
-      </p>
-      <div className={styles.tableWrap}>
-        <table>
-          <thead>
-            <tr>
-              <th>Participante</th>
-              <th>Comunidad</th>
-              <th>Tronco común</th>
-              <th>Actividades</th>
-              <th>Inicio / finalización formativa</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.participants.map((p) => (
-              <tr key={p.id}>
-                <td>{p.display_name || p.user_id}</td>
-                <td>
-                  {p.primary_community ?? "Sin seleccionar"}
-                  {data.role !== "reviewer" && (
-                    <form
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        void run({
-                          action: "assign",
-                          enrollmentId: p.id,
-                          community: new FormData(event.currentTarget).get(
-                            "community",
-                          ),
-                        });
-                      }}
-                    >
-                      <select
-                        name="community"
-                        aria-label={"Comunidad asignada a " + p.display_name}
-                      >
-                        {communities.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        className={styles.secondary}
-                        disabled={pending || busy}
-                      >
-                        Asignar comunidad
-                      </button>
-                    </form>
-                  )}
-                </td>
-                <td>{p.common_complete ? "Completo" : "Pendiente"}</td>
-                <td>
-                  {p.mastered_count} en total
-                  {p.specializations?.map((v) => (
-                    <p key={v.community}>
-                      {v.community}: {v.understood}/8 ·{" "}
-                      {v.complete ? "Actividades completas" : "Pendientes"}
-                    </p>
-                  ))}
-                </td>
-                <td>
-                  {p.started_at}
-                  <br />
-                  {p.completed_at ?? "Pendiente"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <h4>Casos por revisar</h4>
-      {data.cases
-        .filter((c) => c.status === "pending")
-        .map((c) => (
-          <article className={styles.case} key={c.id}>
+        {queued && (
+          <div className={styles.pending}>
             <p>
-              {c.community} · revisión {c.revision} · inscripción{" "}
-              {c.enrollment_id}
+              Tu envío está pendiente de confirmación. No cierres el navegador
+              hasta confirmarlo o descargarlo.
             </p>
-            <p>{c.reflection}</p>
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                const f = new FormData(event.currentTarget);
-                void run({
-                  action: "case.review",
-                  caseId: c.id,
-                  status: f.get("status"),
-                  review: f.get("review"),
-                });
+            <button
+              className={styles.primary}
+              disabled={busy}
+              onClick={() => {
+                if (queue.current) void send(queue.current.command, true);
               }}
             >
-              <AecField className={styles.field}>
-                Observaciones educativas
-                <textarea
-                  name="review"
-                  minLength={10}
-                  maxLength={6000}
-                  required
-                />
-              </AecField>
-              <select name="status" aria-label="Decisión de revisión">
-                <option value="reviewed">Revisado</option>
-                <option value="changes_requested">Solicitar ajustes</option>
-              </select>
-              <button className={styles.button} disabled={pending || busy}>
-                Guardar revisión
-              </button>
-            </form>
-          </article>
-        ))}
-      {data.role === "root" && (
-        <details>
-          <summary>Autorizar responsables de este proyecto</summary>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              const f = new FormData(event.currentTarget);
-              void run({
-                action: "staff.grant",
-                userId: f.get("userId"),
-                role: f.get("role"),
-                active: f.get("active") === "on",
-              });
-            }}
-          >
-            <AecField className={styles.field}>
-              Micro ID del responsable
-              <input name="userId" required pattern="[a-fA-F0-9-]{36}" />
-            </AecField>
-            <select name="role" aria-label="Permiso del responsable">
-              <option value="coordinator">Coordinación AEC</option>
-              <option value="reviewer">Revisión de casos AEC</option>
-            </select>
-            <label className={styles.check}>
-              <input type="checkbox" name="active" defaultChecked />
-              Acceso activo
-            </label>
-            <button className={styles.button} disabled={pending || busy}>
-              Guardar permiso AEC
+              Reintentar envío
             </button>
-          </form>
+            <button
+              className={styles.textButton}
+              onClick={() =>
+                download(
+                  JSON.stringify(queue.current, null, 2),
+                  "application/json",
+                  "AEC-envio-pendiente.json",
+                )
+              }
+            >
+              Descargar envío pendiente
+            </button>
+            <button
+              className={styles.textButton}
+              disabled={busy}
+              onClick={() => {
+                void reconcile();
+              }}
+            >
+              Conservar copia y actualizar
+            </button>
+          </div>
+        )}
+        <details className={styles.about}>
+          <summary>Acerca del proyecto y sus fuentes</summary>
           <p>
-            Para incorporar una versión se requiere el JSON extraído del
-            prototipo, cotejo documental y autorización de distribución. No se
-            publican reactivos desde esta pantalla sin esas fuentes.
+            El Acompañamiento Educativo Crítico es una propuesta para formar
+            acompañantes y fortalecer comunidades educativas desde una mirada
+            situada y no patologizante. Acompañamos sin sustituir la autonomía
+            ni realizar intervenciones clínicas.
+          </p>
+          <p>
+            La inducción es una adaptación piloto autorizada de los documentos
+            disponibles. Los ejemplos y actividades son elaboración educativa
+            del AEC; no se atribuyen como citas textuales a los autores ni
+            sustituyen los procedimientos vigentes del CDE.
+          </p>
+          {course?.sources.map((s) => (
+            <p key={s.id}>
+              {s.authors}. {s.title} — {s.locator}
+            </p>
+          ))}
+          <p>
+            La finalización no sustituye los requisitos de ingreso ni autoriza
+            el trabajo con menores. Psicología · Tecnología · Comunalidad.
           </p>
         </details>
-      )}
+      </div>
     </section>
   );
 }

@@ -1,0 +1,5 @@
+Dubai typeface. Copyright © 2017 Dubai Executive Council. All rights reserved.
+Original font files supplied from the user’s local Dubai font folder, unmodified.
+Monotype describes the family as freely released for public use: https://enterprise.monotype.com/resources/case-studies/dubai
+Additional provenance and public webfont usage: https://assets.undrr.org/fonts/dubai/v1.0.0/README.md
+This notice is not a new font license. No OFL or other license is claimed.

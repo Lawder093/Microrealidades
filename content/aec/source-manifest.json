@@ -1,0 +1,50 @@
+[
+  {
+    "id": "operativa",
+    "file": "MARTÍNEZ-WILD - GUÍA OPERATIVA PARA GRUPOS ESCULTISTAS COMUNALES.pdf",
+    "pages": 128,
+    "sha256": "83acfb2514e4a7f496386b9b0ef2769fa1786ef55643d2f19e1502155ee7d204"
+  },
+  {
+    "id": "progresion",
+    "file": "MARTÍNEZ-RAMÍREZ-CONTRERAS-ALUCI-CHANTEZ - GUÍA DE PROGRESIÓN PARA MAESTRES EDUCADORES.pdf",
+    "pages": 183,
+    "sha256": "cae42470b1521f0b2ff0d7df7de89925435e9eea9f92939b064c632f36c8d11b"
+  },
+  {
+    "id": "aprendiz",
+    "file": "MARTÍNEZ - GUÍA PARA EL EDUCADOR APRENDIZ DE LA COMUNIDAD DE TROPA.pdf",
+    "pages": 350,
+    "sha256": "16a02953f47939bf0a60e4d9816fff29d5588b1a70858aca5310e7420ce208bb"
+  },
+  {
+    "id": "tercera-clase",
+    "file": "Copia de Manual Tercera Clase Tropa.pdf",
+    "pages": 73,
+    "sha256": "8b5b90d9e0b9b82074cc96dd643468f7092141adac20b2472c2f8d37b74e4d94"
+  },
+  {
+    "id": "reglamento",
+    "file": "CCEP - REGLAMENTO.pdf",
+    "pages": 45,
+    "sha256": "10baf5d03957733acb2d8c9a2b92f1351970faf09811b154d366b142ca4b3fe2"
+  },
+  {
+    "id": "proteccion",
+    "file": "CCEP - POLÍTICAS DE PROTECCIÓN A MENORES.pdf",
+    "pages": 12,
+    "sha256": "79aa7a80f746916ac0a35c4aa4f3409bd7755a2f114609b72554d4f593b38812"
+  },
+  {
+    "id": "uniforme",
+    "file": "CCEP - UNIFORME DE LAS COMUNIDADES EDUCATIVAS.pdf",
+    "pages": 8,
+    "sha256": "ddb6e05a4553f9afff3f71a316dba0414346b9144a15a5955681afb4e8efb794"
+  },
+  {
+    "id": "introduccion",
+    "file": "Introducción al Escultismo Crítico Popular .pdf",
+    "pages": 14,
+    "sha256": "90f6c05896282e2e508b850676ac24eb69c3db1d18f7dea1b08173b8b1e3d3c8"
+  }
+]

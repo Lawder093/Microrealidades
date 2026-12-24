@@ -1,0 +1,2687 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1.0",
+  "title": "Inducción al Escultismo Crítico Popular",
+  "sourceFile": "AEC_Piloto_Adaptacion_Documental.md",
+  "sourceSha256": "3abecefef8480459b12b5a6eac7a046c2cc3e8c651ec27bd7e1bb9493edeedf4",
+  "reviewStatus": "pilot",
+  "reviewNote": "Adaptación piloto autorizada por el responsable el 24-12-2026 a partir de documentos locales. No corresponde al HTML original ausente. Requiere revisión institucional de contenidos, protección, edades y procedimientos; no certifica ni autoriza trabajo con menores.",
+  "sources": [
+    {
+      "id": "operativa",
+      "title": "Guía Operativa para Grupos Escultistas Comunales",
+      "authors": "Martínez Hernández y Wild",
+      "locator": "Introducción, p. PDF 7; Comunalidad y bases de operación, pp. PDF 23–68",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "progresion",
+      "title": "Guía de Progresión para Maestres Educadores",
+      "authors": "Martínez Hernández, Ramírez, Contreras, Aluci y Chantez",
+      "locator": "Ronda, pp. PDF 42–72; Manada, 74–108; Tropa, 110–131; Rovers, 148–173",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "aprendiz",
+      "title": "Guía para el Educador Aprendiz de la Comunidad de Tropa — El Sistema de Patrullas",
+      "authors": "Gerardo Martínez Hernández",
+      "locator": "Edición consultada: 2022; catálogo p. PDF 4 y capítulos del Sistema de Patrullas",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "tercera-clase",
+      "title": "Manual de Tercera Clase de Tropa",
+      "authors": "Tropa Gramsci Luxemburg; autoría editorial individual pendiente de cotejo",
+      "locator": "Cómo utilizar el manual, pp. PDF 9–10; progresión y Corte de Honor",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "reglamento",
+      "title": "Reglamento de la CCEP",
+      "authors": "Comunidad Crítica de Escultismo Popular, A. C.",
+      "locator": "Capítulo I, pp. PDF 3–7; Centros de Desarrollo Escultista, pp. PDF 32–43",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "proteccion",
+      "title": "Políticas de Protección a Menores de la CCEP",
+      "authors": "Comunidad Crítica de Escultismo Popular, A. C.",
+      "locator": "Documento consultado: Puebla, 2021; arts. 1–4, 11–25 y 37–42, pp. PDF 4–12",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "uniforme",
+      "title": "Uniforme de las Comunidades Educativas de la CCEP",
+      "authors": "Comunidad Crítica de Escultismo Popular, A. C.",
+      "locator": "Clan p. PDF 1; Tropa 2; Manada 3; Ronda 4; edades orientativas",
+      "distribution": "reference_only"
+    },
+    {
+      "id": "aec-manual",
+      "title": "Acompañamiento Educativo Crítico — manuscrito de trabajo AEC.docx",
+      "authors": "Esmeralda Rodríguez, Erandy Castro y Lestath Rodríguez",
+      "locator": "Introducción y capítulo 1: fundamentos, acompañamiento, límites y autonomía; manuscrito en desarrollo",
+      "distribution": "reference_only"
+    }
+  ],
+  "communityAges": {
+    "ronda": "3 a 6 años",
+    "manada": "7 a 11 años",
+    "tropa": "12 a 17 años",
+    "clan": "17 a 21 años"
+  },
+  "modules": [
+    {
+      "id": "historia",
+      "community": null,
+      "title": "Historia e identidad",
+      "objective": "Relacionar la tradición escultista con una práctica crítica y situada en la comunidad.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "Las guías consultadas reconocen a Baden-Powell como fundador del escultismo y recuperan su práctica educativa para discutir cómo responder a realidades contemporáneas. El Escultismo Crítico Popular propone revisar las formas heredadas desde el diálogo, la humanización y la vida comunitaria. No basta repetir una actividad porque siempre se hizo así. Las publicaciones del CDE Grupo Primero de Puebla forman parte del contexto local de esta propuesta. Conocer esa historia implica preguntar por sus actores, cambios y condiciones, sin completar fechas o relatos que todavía no se han verificado.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "aprendiz",
+              "locator": "Catálogo editorial, p. PDF 4; proyecto del CDE Grupo Primero de Puebla"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "El equipo encuentra una actividad tradicional poco pertinente para su barrio. Antes de descartarla o repetirla, conversa sobre su propósito, escucha a la comunidad y acuerda una adaptación que mantenga el sentido educativo.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "aprendiz",
+              "locator": "Catálogo editorial, p. PDF 4; proyecto del CDE Grupo Primero de Puebla"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "historia-01",
+          "type": "single",
+          "prompt": "¿A quién reconocen las fuentes consultadas como fundador del escultismo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A la coordinación actual de cada CDE"
+            },
+            {
+              "id": "b",
+              "label": "A Baden-Powell"
+            },
+            {
+              "id": "c",
+              "label": "Al equipo de servicio social"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "Baden-Powell es el referente de origen. Reconocerlo no impide revisar críticamente las prácticas en cada contexto.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Baden-Powell es el referente de origen. Reconocerlo no impide revisar críticamente las prácticas en cada contexto."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "aprendiz",
+              "locator": "Catálogo editorial, p. PDF 4; proyecto del CDE Grupo Primero de Puebla"
+            }
+          ]
+        },
+        {
+          "id": "historia-02",
+          "type": "single",
+          "prompt": "¿Cómo abordar la historia del Grupo Primero de Puebla en esta inducción?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Memorizar una fecha aunque no esté documentada"
+            },
+            {
+              "id": "b",
+              "label": "Sustituir la historia local por una narración universal"
+            },
+            {
+              "id": "c",
+              "label": "Relacionar sus documentos y cambios con las experiencias locales"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La historia local se reconstruye con documentos y voces situadas; este piloto no inventa una cronología para llenar vacíos.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La historia local se reconstruye con documentos y voces situadas; este piloto no inventa una cronología para llenar vacíos."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "aprendiz",
+              "locator": "Catálogo editorial, p. PDF 4; proyecto del CDE Grupo Primero de Puebla"
+            }
+          ]
+        },
+        {
+          "id": "historia-03",
+          "type": "multiple",
+          "prompt": "¿Qué acciones corresponden a una actualización crítica de una práctica heredada? Selecciona todas las pertinentes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Preguntar por su finalidad educativa"
+            },
+            {
+              "id": "b",
+              "label": "Repetirla sin escuchar a participantes"
+            },
+            {
+              "id": "c",
+              "label": "Considerar el territorio y las voces de la comunidad"
+            },
+            {
+              "id": "d",
+              "label": "Adaptarla de manera dialogada"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "Revisar finalidades, contexto y participación permite transformar una práctica con criterio; la repetición por sí sola no garantiza pertinencia.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Revisar finalidades, contexto y participación permite transformar una práctica con criterio; la repetición por sí sola no garantiza pertinencia."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "aprendiz",
+              "locator": "Catálogo editorial, p. PDF 4; proyecto del CDE Grupo Primero de Puebla"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pedagogia",
+      "community": null,
+      "title": "Fundamentos pedagógicos",
+      "objective": "Distinguir acompañamiento dialógico, autonomía y sustitución de decisiones.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La educación popular reconoce experiencias y saberes de quienes participan. La conscienciación invita a comprender la realidad, interrogar sus relaciones y actuar sobre ella con otros. El diálogo no es una charla donde el adulto ya decidió todo: también permite revisar sus propias interpretaciones. En el AEC, acompañar supone presencia, preguntas y apoyos que cuidan sin ocupar la voz de la persona. Aprender haciendo combina experiencia y reflexión. La autonomía se acompaña de forma gradual; no equivale a abandonar ni a resolver todo por alguien.",
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción; capítulo 1, apartados 1.1 y 1.2"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 1 y art. 5, pp. PDF 3–4"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una participante pide que el adulto elija por ella. El acompañante pregunta qué desea lograr, ofrece información y ayuda a comparar alternativas. Ella toma una decisión posible y ambos revisan cómo resultó.",
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción; capítulo 1, apartados 1.1 y 1.2"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 1 y art. 5, pp. PDF 3–4"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "pedagogia-01",
+          "type": "matching",
+          "prompt": "Asocia cada concepto con su sentido en esta lección.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Experimentar y reflexionar sobre lo realizado"
+            },
+            {
+              "id": "b",
+              "label": "Crear condiciones para decidir con apoyos"
+            },
+            {
+              "id": "c",
+              "label": "Escuchar y construir comprensión con otras personas"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Diálogo"
+            },
+            {
+              "id": "s2",
+              "label": "Aprender haciendo"
+            },
+            {
+              "id": "s3",
+              "label": "Autonomía acompañada"
+            }
+          ],
+          "correct": {
+            "s1": "c",
+            "s2": "a",
+            "s3": "b"
+          },
+          "feedback": {
+            "correct": "El diálogo construye comprensión; aprender haciendo integra experiencia y reflexión; la autonomía acompañada ofrece apoyos sin sustituir la decisión.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El diálogo construye comprensión; aprender haciendo integra experiencia y reflexión; la autonomía acompañada ofrece apoyos sin sustituir la decisión."
+          },
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción; capítulo 1, apartados 1.1 y 1.2"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 1 y art. 5, pp. PDF 3–4"
+            }
+          ]
+        },
+        {
+          "id": "pedagogia-02",
+          "type": "single",
+          "prompt": "Una actividad no resulta como esperaba el adulto. ¿Qué respuesta favorece el acompañamiento?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Preguntar qué ocurrió y revisar juntos las decisiones"
+            },
+            {
+              "id": "b",
+              "label": "Tomar desde ahora todas las decisiones para evitar errores"
+            },
+            {
+              "id": "c",
+              "label": "Retirarse sin ofrecer apoyos"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "Preguntar y revisar juntos permite aprender de la experiencia manteniendo responsabilidad y autonomía.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Preguntar y revisar juntos permite aprender de la experiencia manteniendo responsabilidad y autonomía."
+          },
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción; capítulo 1, apartados 1.1 y 1.2"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 1 y art. 5, pp. PDF 3–4"
+            }
+          ]
+        },
+        {
+          "id": "pedagogia-03",
+          "type": "multiple",
+          "prompt": "¿Qué prácticas favorecen la humanización?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Escuchar experiencias concretas"
+            },
+            {
+              "id": "b",
+              "label": "Usar etiquetas para explicar cualquier conducta"
+            },
+            {
+              "id": "c",
+              "label": "Reconocer la dignidad y capacidad de participar"
+            },
+            {
+              "id": "d",
+              "label": "Revisar también el poder del educador"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "Humanizar implica reconocer a las personas y revisar las relaciones educativas. Una etiqueta no sustituye la comprensión de su contexto.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Humanizar implica reconocer a las personas y revisar las relaciones educativas. Una etiqueta no sustituye la comprensión de su contexto."
+          },
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción; capítulo 1, apartados 1.1 y 1.2"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 1 y art. 5, pp. PDF 3–4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comunalidad",
+      "community": null,
+      "title": "Comunalidad",
+      "objective": "Reconocer territorio, poder, trabajo y fiesta en una decisión educativa compartida.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La comunalidad articula territorio, poder, trabajo y fiesta como dimensiones relacionadas de la vida compartida. El territorio no se reduce al mapa: incluye espacios vividos, vínculos e historias. El poder se pregunta cómo decidir y representar sin suplantar. El trabajo hace posible lo común mediante aportaciones y responsabilidades. La fiesta expresa encuentro, memoria y sentidos colectivos; no es solo un premio final. Una actividad educativa necesita conocer estas relaciones en el lugar donde ocurre, en vez de imponer un programa idéntico a toda comunidad.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; Comunalidad: territorio, poder, trabajo y fiesta"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 6, pp. PDF 4–5"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Para recuperar un espacio de encuentro, el grupo conversa con quienes lo habitan, acuerda cómo decidir, distribuye tareas accesibles y prepara una jornada para compartir lo aprendido y reconocer las aportaciones.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; Comunalidad: territorio, poder, trabajo y fiesta"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 6, pp. PDF 4–5"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "comunalidad-01",
+          "type": "matching",
+          "prompt": "Relaciona las dimensiones con la situación descrita.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Reconocer y compartir sentidos colectivos"
+            },
+            {
+              "id": "b",
+              "label": "Habitar un espacio con vínculos e historia"
+            },
+            {
+              "id": "c",
+              "label": "Acordar cómo se toman decisiones"
+            },
+            {
+              "id": "d",
+              "label": "Organizar aportaciones para una tarea común"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Territorio"
+            },
+            {
+              "id": "s2",
+              "label": "Poder"
+            },
+            {
+              "id": "s3",
+              "label": "Trabajo"
+            },
+            {
+              "id": "s4",
+              "label": "Fiesta"
+            }
+          ],
+          "correct": {
+            "s1": "b",
+            "s2": "c",
+            "s3": "d",
+            "s4": "a"
+          },
+          "feedback": {
+            "correct": "Las cuatro dimensiones se relacionan: lugar vivido, decisiones, aportaciones y encuentro colectivo.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Las cuatro dimensiones se relacionan: lugar vivido, decisiones, aportaciones y encuentro colectivo."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; Comunalidad: territorio, poder, trabajo y fiesta"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 6, pp. PDF 4–5"
+            }
+          ]
+        },
+        {
+          "id": "comunalidad-02",
+          "type": "single",
+          "prompt": "Antes de llevar una actividad diseñada en otro lugar, ¿qué conviene hacer?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Conservarla sin cambios para asegurar uniformidad"
+            },
+            {
+              "id": "b",
+              "label": "Conocer el contexto y acordar su pertinencia con la comunidad"
+            },
+            {
+              "id": "c",
+              "label": "Pedir únicamente una lista de materiales"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La contextualización parte de escuchar y conocer la vida del territorio, no solo de trasladar una técnica.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La contextualización parte de escuchar y conocer la vida del territorio, no solo de trasladar una técnica."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; Comunalidad: territorio, poder, trabajo y fiesta"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 6, pp. PDF 4–5"
+            }
+          ]
+        },
+        {
+          "id": "comunalidad-03",
+          "type": "multiple",
+          "prompt": "¿Qué decisiones fortalecen una construcción colectiva?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Distribuir tareas considerando posibilidades reales"
+            },
+            {
+              "id": "b",
+              "label": "Reservar siempre la palabra final al visitante"
+            },
+            {
+              "id": "c",
+              "label": "Acordar criterios para decidir y revisar el trabajo"
+            },
+            {
+              "id": "d",
+              "label": "Reconocer contribuciones menos visibles"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "El trabajo común y la participación requieren acuerdos, apoyos y reconocimiento de aportaciones diversas.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El trabajo común y la participación requieren acuerdos, apoyos y reconocimiento de aportaciones diversas."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Introducción, p. PDF 7; Comunalidad: territorio, poder, trabajo y fiesta"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Capítulo I, art. 6, pp. PDF 4–5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "organizacion",
+      "community": null,
+      "title": "Organización y progresión",
+      "objective": "Reconocer las comunidades, responsabilidades y el sentido personal-comunal de la progresión.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "Los Centros de Desarrollo Escultista reúnen comunidades educativas y espacios de coordinación. Las funciones pedagógicas cuidan el sentido y seguimiento educativo; las administrativas organizan recursos y registros; la mentoría aporta acompañamiento y articulación de proyectos según los acuerdos del equipo. Los consejos son espacios para deliberar y organizar responsabilidades. La progresión enlaza experiencias personales y comunitarias: áreas de desarrollo, proyectos y revisión del proceso. Las rutas críticas pueden ayudar a leer problemas y emergencias del entorno, no a convertir el aprendizaje en una carrera de insignias.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Centros de Desarrollo Escultista, pp. PDF 32–43"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Introducción a la progresión y rutas; Comunidad Rover, p. PDF 148"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una comunidad quiere actuar ante un problema ambiental. El equipo consulta intereses, acuerda responsabilidades, organiza recursos y vincula el proyecto con aprendizajes y evidencias que revisará con los participantes.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Centros de Desarrollo Escultista, pp. PDF 32–43"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Introducción a la progresión y rutas; Comunidad Rover, p. PDF 148"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "organizacion-01",
+          "type": "matching",
+          "prompt": "Asocia cada función con una responsabilidad principal.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Acompañar y articular procesos o proyectos acordados"
+            },
+            {
+              "id": "b",
+              "label": "Cuidar propósito, experiencias y seguimiento educativo"
+            },
+            {
+              "id": "c",
+              "label": "Organizar recursos, documentación y apoyos de operación"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Pedagógica"
+            },
+            {
+              "id": "s2",
+              "label": "Administrativa"
+            },
+            {
+              "id": "s3",
+              "label": "Mentoría"
+            }
+          ],
+          "correct": {
+            "s1": "b",
+            "s2": "c",
+            "s3": "a"
+          },
+          "feedback": {
+            "correct": "Las funciones se complementan. Distinguirlas ayuda a colaborar sin concentrar todas las decisiones en una sola persona.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Las funciones se complementan. Distinguirlas ayuda a colaborar sin concentrar todas las decisiones en una sola persona."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Centros de Desarrollo Escultista, pp. PDF 32–43"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Introducción a la progresión y rutas; Comunidad Rover, p. PDF 148"
+            }
+          ]
+        },
+        {
+          "id": "organizacion-02",
+          "type": "single",
+          "prompt": "¿Qué caracteriza una progresión personal-comunal?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Obtener insignias más rápido que otras personas"
+            },
+            {
+              "id": "b",
+              "label": "Completar una lista sin relacionarla con experiencias"
+            },
+            {
+              "id": "c",
+              "label": "Articular aprendizajes personales con experiencias y responsabilidades compartidas"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La progresión tiene una dimensión personal y otra comunitaria; las insignias no reemplazan el proceso vivido y revisado.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La progresión tiene una dimensión personal y otra comunitaria; las insignias no reemplazan el proceso vivido y revisado."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Bases de operación, pp. PDF 63–68"
+            },
+            {
+              "sourceId": "reglamento",
+              "locator": "Centros de Desarrollo Escultista, pp. PDF 32–43"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Introducción a la progresión y rutas; Comunidad Rover, p. PDF 148"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proteccion",
+      "community": null,
+      "title": "Protección de niñas, niños y adolescentes",
+      "objective": "Identificar límites, privacidad y actuaciones responsables ante situaciones de riesgo.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La seguridad física y emocional tiene prioridad. Las políticas consultadas rechazan daño, humillación, discriminación y contacto que cause incomodidad; reconocen la privacidad y la autosuficiencia con apoyos. El curso no reemplaza el proceso institucional de ingreso. Ante una sospecha de abuso, no corresponde al prestador investigar ni interrogar para obtener pruebas: el documento distingue informar de acusar y remite la investigación a las autoridades competentes. Su procedimiento señala comunicar la preocupación a las autoridades y después a las figuras institucionales correspondientes. No se promete secreto absoluto. Es indispensable confirmar los canales vigentes del CDE y actuar para proteger ante un riesgo inmediato.",
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una niña expresa que algo le preocupa. La persona adulta escucha sin preguntas sugestivas ni promesas de secreto, prioriza su seguridad y sigue los canales de protección. No difunde el relato ni inicia una investigación por su cuenta.",
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "proteccion-01",
+          "type": "single",
+          "prompt": "Un participante dice que un contacto físico le incomoda. ¿Qué procede?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Insistir porque la intención del adulto es afectuosa"
+            },
+            {
+              "id": "b",
+              "label": "Detenerlo y respetar el límite expresado"
+            },
+            {
+              "id": "c",
+              "label": "Pedir que lo tolere para no afectar la actividad"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La incomodidad debe respetarse: una buena intención no autoriza un contacto no deseado. Revisa el art. 18 del documento consultado.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La incomodidad debe respetarse: una buena intención no autoriza un contacto no deseado. Revisa el art. 18 del documento consultado."
+          },
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        },
+        {
+          "id": "proteccion-02",
+          "type": "multiple",
+          "prompt": "¿Qué actuaciones protegen la privacidad y dignidad?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Compartir solo la información necesaria con quienes corresponde"
+            },
+            {
+              "id": "b",
+              "label": "Publicar detalles para pedir opiniones en un grupo abierto"
+            },
+            {
+              "id": "c",
+              "label": "Evitar humillaciones y discriminación"
+            },
+            {
+              "id": "d",
+              "label": "Ofrecer apoyo que respete la intimidad y la autosuficiencia"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "Privacidad, trato digno y apoyos respetuosos son parte de la protección. Difundir detalles de menores en espacios abiertos aumenta riesgos.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Privacidad, trato digno y apoyos respetuosos son parte de la protección. Difundir detalles de menores en espacios abiertos aumenta riesgos."
+          },
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        },
+        {
+          "id": "proteccion-03",
+          "type": "single",
+          "prompt": "Ante una sospecha de abuso, ¿qué NO corresponde al prestador de servicio social?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cuidar la seguridad y activar los canales de protección"
+            },
+            {
+              "id": "b",
+              "label": "Mantener reserva de la información conforme al procedimiento"
+            },
+            {
+              "id": "c",
+              "label": "Interrogar para demostrar por su cuenta qué ocurrió"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La investigación corresponde a las autoridades competentes, según los arts. 37–40. El acompañante no debe sustituirla ni condicionar el aviso a obtener pruebas.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La investigación corresponde a las autoridades competentes, según los arts. 37–40. El acompañante no debe sustituirla ni condicionar el aviso a obtener pruebas."
+          },
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        },
+        {
+          "id": "proteccion-04",
+          "type": "single",
+          "prompt": "¿Qué explica mejor la confidencialidad en una situación de riesgo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Prometer que nadie conocerá el relato bajo ninguna circunstancia"
+            },
+            {
+              "id": "b",
+              "label": "Resguardar la información y comunicar lo necesario por los canales de protección"
+            },
+            {
+              "id": "c",
+              "label": "Contarlo al equipo completo aunque no intervenga en la protección"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La reserva protege a la persona y no impide activar la protección. No se debe prometer secreto absoluto ni difundir innecesariamente el relato.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La reserva protege a la persona y no impide activar la protección. No se debe prometer secreto absoluto ni difundir innecesariamente el relato."
+          },
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        },
+        {
+          "id": "proteccion-05",
+          "type": "single",
+          "prompt": "¿Qué efecto tiene finalizar este curso sobre el ingreso al trabajo con menores?",
+          "options": [
+            {
+              "id": "a",
+              "label": "No sustituye verificaciones, autorizaciones ni procedimientos de ingreso"
+            },
+            {
+              "id": "b",
+              "label": "Autoriza automáticamente a dirigir actividades sin supervisión"
+            },
+            {
+              "id": "c",
+              "label": "Equivale a una certificación oficial de la CCEP"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "La inducción es formativa. El documento de protección contempla procedimientos de ingreso independientes que no quedan reemplazados por este registro.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La inducción es formativa. El documento de protección contempla procedimientos de ingreso independientes que no quedan reemplazados por este registro."
+          },
+          "references": [
+            {
+              "sourceId": "proteccion",
+              "locator": "Arts. 1–4 y 11–25, pp. PDF 4–8; arts. 37–42, pp. PDF 11–12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "servicio",
+      "community": null,
+      "title": "Servicio social y Acompañamiento Educativo Crítico",
+      "objective": "Ubicar responsabilidades, límites y comunicación con el equipo educativo.",
+      "content": [
+        {
+          "kind": "aec_proposal",
+          "text": "El servicio social aporta conocimientos y trabajo interdisciplinario dentro de acuerdos institucionales. La observación situada describe lo que ocurre, considera el contexto y evita convertir una primera impresión en un diagnóstico. Mediar educativamente puede ayudar a escuchar, negociar y construir una actividad; no autoriza psicoterapia informal, evaluaciones clínicas ni decisiones fuera del encargo. El prestador consulta y comunica al equipo de Maestres Educadores, reconoce límites y solicita apoyo cuando una necesidad los rebasa.",
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción y capítulo 1: acompañamiento, contexto y límites"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Responsabilidades y consejos, pp. PDF 64–68"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Un prestador observa que una persona participa poco. Registra la situación y conversa con el equipo sobre accesibilidad e intereses, sin etiquetarla ni iniciar una intervención clínica por su cuenta.",
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción y capítulo 1: acompañamiento, contexto y límites"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Responsabilidades y consejos, pp. PDF 64–68"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "servicio-01",
+          "type": "single",
+          "prompt": "¿Qué registro corresponde a una observación situada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "“No sirve para colaborar: siempre es así”"
+            },
+            {
+              "id": "b",
+              "label": "“No realizó la tarea escrita; participó cuando pudo explicarla oralmente”"
+            },
+            {
+              "id": "c",
+              "label": "“Presenta un trastorno porque no quiso leer”"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "Describir condiciones y acciones observables abre preguntas sobre apoyos y contexto. Una impresión aislada no permite diagnosticar.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Describir condiciones y acciones observables abre preguntas sobre apoyos y contexto. Una impresión aislada no permite diagnosticar."
+          },
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción y capítulo 1: acompañamiento, contexto y límites"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Responsabilidades y consejos, pp. PDF 64–68"
+            }
+          ]
+        },
+        {
+          "id": "servicio-02",
+          "type": "multiple",
+          "prompt": "Si una situación rebasa tu función educativa, ¿qué acciones son pertinentes?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Reconocer el límite de actuación"
+            },
+            {
+              "id": "b",
+              "label": "Iniciar un tratamiento para demostrar iniciativa"
+            },
+            {
+              "id": "c",
+              "label": "Comunicarte con el equipo responsable y solicitar orientación"
+            },
+            {
+              "id": "d",
+              "label": "Seguir los procedimientos de apoyo y protección aplicables"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "El trabajo interdisciplinario requiere comunicar y pedir apoyo; el servicio social no autoriza intervenciones clínicas fuera del encargo.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El trabajo interdisciplinario requiere comunicar y pedir apoyo; el servicio social no autoriza intervenciones clínicas fuera del encargo."
+          },
+          "references": [
+            {
+              "sourceId": "aec-manual",
+              "locator": "Introducción y capítulo 1: acompañamiento, contexto y límites"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Responsabilidades y consejos, pp. PDF 64–68"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ronda-identidad",
+      "community": "ronda",
+      "title": "Ronda: juego y autonomía acompañada",
+      "objective": "Planear apoyos graduales y participación familiar sin sustituir la iniciativa infantil.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La Ronda de Haditas y Duendes utiliza Cuadrillas y un marco simbólico para el juego y la exploración. La referencia orientativa de esta versión es de 3 a 6 años y requiere cotejo con el CDE. El adulto prepara condiciones seguras, escucha formas diversas de participación y ofrece apoyos graduales. La participación de las familias aporta contexto; no convierte el curso en un espacio para divulgar información íntima. Jugar no es solo ejecutar instrucciones: permite proponer, explorar y relacionarse.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "En un recorrido imaginario, una niña prefiere observar primero. Se ofrece una tarea pequeña o acompañamiento cercano y la posibilidad de incorporarse a su ritmo, en comunicación con el equipo educativo.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "ronda-identidad-01",
+          "type": "single",
+          "prompt": "¿Qué forma de organización corresponde a la Ronda?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Patrullas"
+            },
+            {
+              "id": "b",
+              "label": "Cuadrillas"
+            },
+            {
+              "id": "c",
+              "label": "Equipos Rover"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La guía operativa describe Cuadrillas en la Ronda. La organización debe facilitar el juego y la participación.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La guía operativa describe Cuadrillas en la Ronda. La organización debe facilitar el juego y la participación."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        },
+        {
+          "id": "ronda-identidad-02",
+          "type": "single",
+          "prompt": "Una niña observa antes de entrar al juego. ¿Qué apoyo favorece su autonomía?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Asignar un castigo para que participe"
+            },
+            {
+              "id": "b",
+              "label": "Hacer toda la actividad en su lugar"
+            },
+            {
+              "id": "c",
+              "label": "Ofrecer una entrada gradual y escuchar cómo quiere participar"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La autonomía acompañada ofrece posibilidades y apoyos sin forzar ni reemplazar la iniciativa de la niña.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La autonomía acompañada ofrece posibilidades y apoyos sin forzar ni reemplazar la iniciativa de la niña."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        },
+        {
+          "id": "ronda-identidad-03",
+          "type": "multiple",
+          "prompt": "¿Qué aspectos conviene conocer con apoyo de las familias?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Apoyos necesarios y acuerdos de cuidado"
+            },
+            {
+              "id": "b",
+              "label": "Detalles íntimos para comentarlos con todo el grupo"
+            },
+            {
+              "id": "c",
+              "label": "Formas habituales de comunicación y participación"
+            },
+            {
+              "id": "d",
+              "label": "Información pertinente para organizar una actividad accesible"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "La colaboración familiar se limita a información pertinente y acuerdos de cuidado; no justifica exponer la intimidad.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La colaboración familiar se limita a información pertinente y acuerdos de cuidado; no justifica exponer la intimidad."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        },
+        {
+          "id": "ronda-identidad-04",
+          "type": "matching",
+          "prompt": "Asocia una decisión de acompañamiento con su finalidad.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sostener posibilidades reales de elección"
+            },
+            {
+              "id": "b",
+              "label": "Ajustar apoyos con responsabilidad compartida"
+            },
+            {
+              "id": "c",
+              "label": "Reducir barreras para explorar"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Preparar materiales accesibles"
+            },
+            {
+              "id": "s2",
+              "label": "Ofrecer dos formas de participar"
+            },
+            {
+              "id": "s3",
+              "label": "Revisar con el equipo lo observado"
+            }
+          ],
+          "correct": {
+            "s1": "c",
+            "s2": "a",
+            "s3": "b"
+          },
+          "feedback": {
+            "correct": "Accesibilidad, opciones y revisión educativa ayudan a acompañar la participación sin decidirlo todo por la infancia.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Accesibilidad, opciones y revisión educativa ayudan a acompañar la participación sin decidirlo todo por la infancia."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Ronda y organización en Cuadrillas, p. PDF 64; relación con familias, p. PDF 68"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Ronda, p. PDF 4; edad orientativa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ronda-progresion",
+      "community": "ronda",
+      "title": "Ronda: progresión y experiencias de aprendizaje",
+      "objective": "Reconocer la secuencia de progresión y vincularla con experiencias acompañadas.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La guía de progresión presenta Promesa, Alitas, Arcoíris y Mano Dorada para la Ronda. Este orden orienta la lectura del recorrido y no es una lista de premios que el prestador pueda otorgar por su cuenta. Las experiencias se vinculan con desarrollo, participación y vida cotidiana. La observación y la conversación con el equipo educativo permiten ofrecer apoyos y reconocer aprendizajes. Las insignias y sus requisitos específicos deben revisarse en el documento y con los responsables.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una Cuadrilla cuida un pequeño huerto. Cada participante elige una tarea posible; el equipo observa cómo pide apoyo, coopera y reconoce cambios. El registro describe experiencias, sin comparar quién termina primero.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "ronda-progresion-01",
+          "type": "order",
+          "prompt": "Ordena la secuencia presentada para la Ronda.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mano Dorada"
+            },
+            {
+              "id": "b",
+              "label": "Arcoíris"
+            },
+            {
+              "id": "c",
+              "label": "Alitas"
+            },
+            {
+              "id": "d",
+              "label": "Promesa"
+            }
+          ],
+          "stems": [],
+          "correct": ["d", "c", "b", "a"],
+          "feedback": {
+            "correct": "La secuencia documentada es Promesa, Alitas, Arcoíris y Mano Dorada. Su sentido formativo se acompaña con experiencias, no con competencia entre participantes.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La secuencia documentada es Promesa, Alitas, Arcoíris y Mano Dorada. Su sentido formativo se acompaña con experiencias, no con competencia entre participantes."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        },
+        {
+          "id": "ronda-progresion-02",
+          "type": "single",
+          "prompt": "¿Cómo vincular una actividad con la progresión?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Relacionando lo vivido con aprendizajes y apoyos revisados por el equipo"
+            },
+            {
+              "id": "b",
+              "label": "Entregando una insignia por cada tarea terminada"
+            },
+            {
+              "id": "c",
+              "label": "Comparando públicamente quién avanza más rápido"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "La experiencia y su revisión hacen visible el aprendizaje. La progresión no se reduce a entregar distintivos ni a competir.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La experiencia y su revisión hacen visible el aprendizaje. La progresión no se reduce a entregar distintivos ni a competir."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        },
+        {
+          "id": "ronda-progresion-03",
+          "type": "multiple",
+          "prompt": "¿Qué evidencias son pertinentes en un registro educativo de Ronda?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Descripción de la participación y los apoyos ofrecidos"
+            },
+            {
+              "id": "b",
+              "label": "Una etiqueta diagnóstica basada en el juego"
+            },
+            {
+              "id": "c",
+              "label": "Acuerdos de seguimiento con el equipo"
+            },
+            {
+              "id": "d",
+              "label": "Observaciones concretas de colaboración"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "El registro educativo describe experiencias y decisiones de acompañamiento; no produce diagnósticos a partir de actividades.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El registro educativo describe experiencias y decisiones de acompañamiento; no produce diagnósticos a partir de actividades."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        },
+        {
+          "id": "ronda-progresion-04",
+          "type": "single",
+          "prompt": "¿Quién debe revisar los requisitos y el reconocimiento de la progresión?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cualquier visitante del curso"
+            },
+            {
+              "id": "b",
+              "label": "El equipo educativo y las instancias correspondientes del CDE"
+            },
+            {
+              "id": "c",
+              "label": "La persona que imprima el registro descargable"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "El curso introduce la progresión; no transfiere facultades institucionales para reconocerla o certificarla.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El curso introduce la progresión; no transfiere facultades institucionales para reconocerla o certificarla."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ronda: Promesa, p. PDF 42; Alitas 44; Arcoíris 57; Mano Dorada 72"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manada-identidad",
+      "community": "manada",
+      "title": "Manada: cooperación y voz compartida",
+      "objective": "Favorecer inclusión y cooperación mediante Seisenas y espacios de participación.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La Manada de Lobitas y Lobitos se organiza en Seisenas. La guía operativa menciona el Consejo de Roca como un espacio vinculado con la participación y coordinación. El marco simbólico de la selva ofrece un lenguaje de juego; no justifica jerarquías humillantes ni exclusiones. La referencia orientativa es de 7 a 11 años. Cooperar implica construir responsabilidades que puedan compartirse y revisarse, escuchando también a quienes necesitan otras formas de expresarse.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una Seisena debe preparar un recorrido. En vez de asignar siempre las tareas visibles a las mismas personas, conversa sobre preferencias y apoyos, distribuye responsabilidades y revisa cómo asegurar la participación.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "manada-identidad-01",
+          "type": "single",
+          "prompt": "¿Qué organización corresponde a la Manada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seisenas"
+            },
+            {
+              "id": "b",
+              "label": "Patrullas"
+            },
+            {
+              "id": "c",
+              "label": "Cuadrillas de Ronda"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "Las Seisenas organizan el trabajo de la Manada. La finalidad es educativa y cooperativa.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Las Seisenas organizan el trabajo de la Manada. La finalidad es educativa y cooperativa."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        },
+        {
+          "id": "manada-identidad-02",
+          "type": "single",
+          "prompt": "¿Qué función educativa puede tener el Consejo de Roca?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Clasificar públicamente a quienes se portan mejor"
+            },
+            {
+              "id": "b",
+              "label": "Excluir a quienes necesitan apoyo"
+            },
+            {
+              "id": "c",
+              "label": "Escuchar intereses y acordar responsabilidades"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La deliberación y la participación ayudan a construir comunidad; el consejo no debe reducirse a sanciones.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La deliberación y la participación ayudan a construir comunidad; el consejo no debe reducirse a sanciones."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        },
+        {
+          "id": "manada-identidad-03",
+          "type": "multiple",
+          "prompt": "En una tarea de Seisena, ¿qué decisiones favorecen la inclusión?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ofrecer distintas formas de aportar"
+            },
+            {
+              "id": "b",
+              "label": "Reservar las tareas importantes a quienes ya destacan"
+            },
+            {
+              "id": "c",
+              "label": "Distribuir responsabilidades con apoyos"
+            },
+            {
+              "id": "d",
+              "label": "Revisar acuerdos con las personas participantes"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "La inclusión se construye ofreciendo posibilidades reales de aportar y revisar cómo se organiza el trabajo.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La inclusión se construye ofreciendo posibilidades reales de aportar y revisar cómo se organiza el trabajo."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        },
+        {
+          "id": "manada-identidad-04",
+          "type": "matching",
+          "prompt": "Relaciona cada elemento con su uso educativo.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pequeño grupo para colaborar"
+            },
+            {
+              "id": "b",
+              "label": "Lenguaje simbólico compartido para el juego"
+            },
+            {
+              "id": "c",
+              "label": "Espacio para escuchar y acordar"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Marco de la selva"
+            },
+            {
+              "id": "s2",
+              "label": "Seisena"
+            },
+            {
+              "id": "s3",
+              "label": "Consejo de Roca"
+            }
+          ],
+          "correct": {
+            "s1": "b",
+            "s2": "a",
+            "s3": "c"
+          },
+          "feedback": {
+            "correct": "El marco simbólico, la organización y la deliberación se complementan para sostener la participación.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El marco simbólico, la organización y la deliberación se complementan para sostener la participación."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Manada, pp. PDF 64 y 68; consejos, pp. PDF 45–46"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Manada, p. PDF 3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manada-progresion",
+      "community": "manada",
+      "title": "Manada: responsabilidades y progresión",
+      "objective": "Relacionar la progresión con aprendizajes cooperativos y responsabilidades compartidas.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La guía presenta Promesa, Primera Estrella, Segunda Estrella y Lobo Rampante. La progresión reconoce experiencias y aprendizajes, no el valor de una persona frente a otra. El acompañante puede ayudar a observar, documentar y reflexionar, mientras los requisitos y decisiones de reconocimiento corresponden al equipo autorizado. Las responsabilidades de una Seisena se construyen con participación, apoyos y revisión, evitando confundir liderazgo con control.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una actividad exige leer instrucciones y preparar materiales. El equipo acuerda varias maneras de aportar, acompaña a quien lo necesita y registra cómo se construyó la cooperación, sin convertir la dificultad lectora en motivo de exclusión.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "manada-progresion-01",
+          "type": "order",
+          "prompt": "Ordena la progresión presentada para la Manada.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lobo Rampante"
+            },
+            {
+              "id": "b",
+              "label": "Segunda Estrella"
+            },
+            {
+              "id": "c",
+              "label": "Primera Estrella"
+            },
+            {
+              "id": "d",
+              "label": "Promesa"
+            }
+          ],
+          "stems": [],
+          "correct": ["d", "c", "b", "a"],
+          "feedback": {
+            "correct": "El recorrido presentado es Promesa, Primera Estrella, Segunda Estrella y Lobo Rampante; deben cotejarse sus requisitos con el equipo educativo.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El recorrido presentado es Promesa, Primera Estrella, Segunda Estrella y Lobo Rampante; deben cotejarse sus requisitos con el equipo educativo."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        },
+        {
+          "id": "manada-progresion-02",
+          "type": "single",
+          "prompt": "Alguien necesita apoyo para leer instrucciones. ¿Qué actuación es pertinente?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Retirarlo de la responsabilidad compartida"
+            },
+            {
+              "id": "b",
+              "label": "Buscar una forma accesible de aportar y acordarla con la Seisena"
+            },
+            {
+              "id": "c",
+              "label": "Hacer toda su tarea y no hablarlo"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "Un apoyo accesible permite participar sin sustituir completamente a la persona ni excluirla.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Un apoyo accesible permite participar sin sustituir completamente a la persona ni excluirla."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        },
+        {
+          "id": "manada-progresion-03",
+          "type": "multiple",
+          "prompt": "¿Qué aspectos conviene revisar después de una actividad cooperativa?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cómo se distribuyeron las tareas"
+            },
+            {
+              "id": "b",
+              "label": "Únicamente qué Seisena terminó primero"
+            },
+            {
+              "id": "c",
+              "label": "Qué apoyos fueron útiles"
+            },
+            {
+              "id": "d",
+              "label": "Qué acuerdos requieren cambios"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "La revisión formativa mira participación, apoyos y acuerdos; la rapidez por sí sola no representa la calidad del aprendizaje.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La revisión formativa mira participación, apoyos y acuerdos; la rapidez por sí sola no representa la calidad del aprendizaje."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        },
+        {
+          "id": "manada-progresion-04",
+          "type": "single",
+          "prompt": "¿Cómo reconocer un aprendizaje sin convertirlo en competencia?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Relacionando la experiencia con el proceso y las metas acordadas"
+            },
+            {
+              "id": "b",
+              "label": "Publicando una lista de mejores y peores participantes"
+            },
+            {
+              "id": "c",
+              "label": "Suponiendo que todas las personas necesitan el mismo apoyo"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "El reconocimiento se vincula con el proceso y no con una jerarquía pública de personas.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El reconocimiento se vincula con el proceso y no con una jerarquía pública de personas."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Manada: Promesa p. PDF 74; Primera Estrella 78; Segunda Estrella 95; Lobo Rampante 108"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tropa-identidad",
+      "community": "tropa",
+      "title": "Tropa: organización y autonomía adolescente",
+      "objective": "Acompañar la organización de Patrullas sin sustituir su participación.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La Tropa de Scouts trabaja mediante Patrullas, con Guías y Subguías y espacios como la Corte de Honor. La referencia de uniformes es de 12 a 17 años. La participación adolescente necesita oportunidades reales para organizarse, decidir y evaluar con apoyos. Un liderazgo horizontal escucha, coordina y asume responsabilidad; no significa ausencia de límites ni dominio de una persona. El marco simbólico contribuye a la identidad compartida sin reemplazar el sentido educativo.",
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Una Patrulla propone una salida. El educador ayuda a revisar seguridad y recursos, mientras la Patrulla organiza tareas, consulta a sus integrantes y presenta acuerdos para su revisión. El adulto no se limita a aprobar ni decide todo de antemano.",
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "tropa-identidad-01",
+          "type": "single",
+          "prompt": "¿Qué forma de organización corresponde a la Tropa?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seisenas"
+            },
+            {
+              "id": "b",
+              "label": "Cuadrillas"
+            },
+            {
+              "id": "c",
+              "label": "Patrullas"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "El Sistema de Patrullas organiza la Tropa. Los Guías y Subguías coordinan responsabilidades dentro de esa experiencia.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El Sistema de Patrullas organiza la Tropa. Los Guías y Subguías coordinan responsabilidades dentro de esa experiencia."
+          },
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-identidad-02",
+          "type": "single",
+          "prompt": "¿Qué expresa mejor un liderazgo horizontal?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Coordinar escuchando y distribuyendo responsabilidades"
+            },
+            {
+              "id": "b",
+              "label": "Permitir cualquier decisión sin acuerdos de seguridad"
+            },
+            {
+              "id": "c",
+              "label": "Reservar toda la información para conservar autoridad"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "La horizontalidad no elimina la responsabilidad; busca coordinar sin suplantar la voz de las demás personas.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La horizontalidad no elimina la responsabilidad; busca coordinar sin suplantar la voz de las demás personas."
+          },
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-identidad-03",
+          "type": "multiple",
+          "prompt": "¿Qué apoyos favorecen la autonomía adolescente?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ayudar a revisar riesgos y recursos"
+            },
+            {
+              "id": "b",
+              "label": "Elegir siempre el proyecto por la Patrulla"
+            },
+            {
+              "id": "c",
+              "label": "Facilitar información para decidir"
+            },
+            {
+              "id": "d",
+              "label": "Acompañar la evaluación de acuerdos"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "Información, revisión y límites de cuidado permiten decisiones acompañadas sin reemplazar a la Patrulla.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Información, revisión y límites de cuidado permiten decisiones acompañadas sin reemplazar a la Patrulla."
+          },
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-identidad-04",
+          "type": "matching",
+          "prompt": "Relaciona los elementos del Sistema de Patrullas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Instancia de revisión y acuerdos según el procedimiento del CDE"
+            },
+            {
+              "id": "b",
+              "label": "Grupo de pertenencia y trabajo compartido"
+            },
+            {
+              "id": "c",
+              "label": "Responsabilidades de coordinación dentro de la Patrulla"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Patrulla"
+            },
+            {
+              "id": "s2",
+              "label": "Guías y Subguías"
+            },
+            {
+              "id": "s3",
+              "label": "Corte de Honor"
+            }
+          ],
+          "correct": {
+            "s1": "b",
+            "s2": "c",
+            "s3": "a"
+          },
+          "feedback": {
+            "correct": "Las funciones se articulan: pertenencia, coordinación y revisión de acuerdos. Sus atribuciones concretas se cotejan institucionalmente.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Las funciones se articulan: pertenencia, coordinación y revisión de acuerdos. Sus atribuciones concretas se cotejan institucionalmente."
+          },
+          "references": [
+            {
+              "sourceId": "aprendiz",
+              "locator": "El Sistema de Patrullas: organización y participación; capítulos sobre territorio y poder"
+            },
+            {
+              "sourceId": "operativa",
+              "locator": "Tropa y Guías, pp. PDF 64 y 68"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tropa-progresion",
+      "community": "tropa",
+      "title": "Tropa: progresión y revisión de experiencias",
+      "objective": "Comprender la progresión y documentar experiencias sin reducirlas a memorización.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La progresión presentada es Promesa o Tercera Clase, Segunda Clase, Primera Clase y Guerrero Águila, junto con insignias de habilidades y destrezas. El Manual de Tercera Clase invita a explorar, investigar y evidenciar cómo se realiza la progresión, en diálogo con la Guía de Patrulla y la Corte de Honor. La revisión no se reduce a repetir respuestas de memoria. El prestador apoya la comprensión y documentación sin asumir la facultad de otorgar reconocimientos.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Después de una experiencia de orientación, una persona explica qué decisiones tomó y qué cambiaría. La Patrulla reúne evidencias y pide revisión; no copia un formato para simular un aprendizaje que no vivió.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "tropa-progresion-01",
+          "type": "order",
+          "prompt": "Ordena la secuencia general de progresión de la Tropa.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Guerrero Águila"
+            },
+            {
+              "id": "b",
+              "label": "Primera Clase"
+            },
+            {
+              "id": "c",
+              "label": "Segunda Clase"
+            },
+            {
+              "id": "d",
+              "label": "Promesa o Tercera Clase"
+            }
+          ],
+          "stems": [],
+          "correct": ["d", "c", "b", "a"],
+          "feedback": {
+            "correct": "La secuencia presentada es Promesa o Tercera Clase, Segunda Clase, Primera Clase y Guerrero Águila. No reemplaza la revisión de sus requisitos.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La secuencia presentada es Promesa o Tercera Clase, Segunda Clase, Primera Clase y Guerrero Águila. No reemplaza la revisión de sus requisitos."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-progresion-02",
+          "type": "single",
+          "prompt": "Según el sentido del Manual de Tercera Clase, ¿qué evidencia es más pertinente?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Un formulario idéntico al de otra persona"
+            },
+            {
+              "id": "b",
+              "label": "Una explicación de lo vivido, decisiones y aprendizajes propios"
+            },
+            {
+              "id": "c",
+              "label": "Una respuesta memorizada sin relación con la experiencia"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La documentación debe dar cuenta de una experiencia propia y su reflexión; copiar una evidencia no demuestra ese recorrido.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La documentación debe dar cuenta de una experiencia propia y su reflexión; copiar una evidencia no demuestra ese recorrido."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-progresion-03",
+          "type": "multiple",
+          "prompt": "¿Qué puede hacer un prestador durante la progresión?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ayudar a formular preguntas y documentar experiencias"
+            },
+            {
+              "id": "b",
+              "label": "Otorgar por sí solo el máximo reconocimiento"
+            },
+            {
+              "id": "c",
+              "label": "Comunicar observaciones pertinentes al equipo"
+            },
+            {
+              "id": "d",
+              "label": "Respetar los mecanismos de revisión de la comunidad"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "El acompañamiento aporta preguntas y registros; el reconocimiento institucional permanece a cargo de quienes tienen esa responsabilidad.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El acompañamiento aporta preguntas y registros; el reconocimiento institucional permanece a cargo de quienes tienen esa responsabilidad."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        },
+        {
+          "id": "tropa-progresion-04",
+          "type": "single",
+          "prompt": "Una Patrulla tiene un desacuerdo. ¿Qué mediación favorece su aprendizaje?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Escuchar posiciones, aclarar límites y ayudar a construir un acuerdo revisable"
+            },
+            {
+              "id": "b",
+              "label": "Elegir inmediatamente una persona ganadora"
+            },
+            {
+              "id": "c",
+              "label": "Ignorar el desacuerdo aunque exista una situación de riesgo"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "La mediación facilita comprensión y acuerdos sin omitir los límites de cuidado ni reemplazar innecesariamente las decisiones de la Patrulla.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La mediación facilita comprensión y acuerdos sin omitir los límites de cuidado ni reemplazar innecesariamente las decisiones de la Patrulla."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Tropa: Promesa/Tercera Clase p. PDF 110; Segunda Clase 114; Primera Clase 118; Guerrero Águila 131"
+            },
+            {
+              "sourceId": "tercera-clase",
+              "locator": "Cómo utilizar el manual, pp. PDF 9–10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clan-identidad",
+      "community": "clan",
+      "title": "Clan: autonomía y aprendizaje mutuo",
+      "objective": "Organizar proyectos de servicio en diálogo con la comunidad y con responsabilidades compartidas.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "El Clan de Rovers trabaja con Equipos, Pilotos y Consejo de Clan. La guía de progresión distingue aprender y participar en proyectos de pasar a diseñarlos y coordinarlos con experiencia. La autonomía se construye mediante aprendizaje mutuo, servicio y responsabilidad. El proyecto de servicio se dialoga con la comunidad destinataria: no se supone de antemano qué necesita ni se la reduce a receptora pasiva. Esta versión usa 17 a 21 años como referencia de uniformes; la guía operativa menciona 18 a 21, diferencia que debe resolver el CDE.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Un Equipo desea organizar una jornada de servicio. Primero conversa con actores del territorio para conocer prioridades y acuerdos; después revisa qué puede aportar, cómo se decidirá y cómo se evaluará con la comunidad.",
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "clan-identidad-01",
+          "type": "single",
+          "prompt": "¿Qué punto de partida corresponde a un proyecto de servicio comunitario?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Diseñar toda la intervención antes de conocer el territorio"
+            },
+            {
+              "id": "b",
+              "label": "Consultar necesidades y acuerdos con la comunidad"
+            },
+            {
+              "id": "c",
+              "label": "Prometer resultados sin revisar recursos"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "El servicio se construye con la comunidad y sus prioridades, evitando sustituir su voz por la interpretación del Equipo.",
+            "revise": "Vuelve a la lección y considera lo siguiente: El servicio se construye con la comunidad y sus prioridades, evitando sustituir su voz por la interpretación del Equipo."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        },
+        {
+          "id": "clan-identidad-02",
+          "type": "single",
+          "prompt": "¿Qué caracteriza el aprendizaje mutuo en Clan?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Que solo enseña quien ocupa el cargo más alto"
+            },
+            {
+              "id": "b",
+              "label": "Que cada persona trabaja sin compartir experiencias"
+            },
+            {
+              "id": "c",
+              "label": "Que quienes tienen distintas experiencias aprenden y participan juntas"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La guía vincula etapas de aprendizaje con participación en proyectos y posterior coordinación; la experiencia se comparte, no se monopoliza.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La guía vincula etapas de aprendizaje con participación en proyectos y posterior coordinación; la experiencia se comparte, no se monopoliza."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        },
+        {
+          "id": "clan-identidad-03",
+          "type": "multiple",
+          "prompt": "¿Qué acuerdos necesita un Equipo para sostener su autonomía?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Responsabilidades claras y revisables"
+            },
+            {
+              "id": "b",
+              "label": "Ausencia de cualquier criterio de cuidado"
+            },
+            {
+              "id": "c",
+              "label": "Mecanismos para escuchar y decidir"
+            },
+            {
+              "id": "d",
+              "label": "Revisión de recursos y límites del proyecto"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "La autonomía exige organización, información y responsabilidad; no equivale a actuar sin límites o sin revisión.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La autonomía exige organización, información y responsabilidad; no equivale a actuar sin límites o sin revisión."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        },
+        {
+          "id": "clan-identidad-04",
+          "type": "matching",
+          "prompt": "Relaciona los espacios y responsabilidades del Clan.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Coordinación y acompañamiento del proceso acordado"
+            },
+            {
+              "id": "b",
+              "label": "Espacio colectivo de deliberación de la comunidad"
+            },
+            {
+              "id": "c",
+              "label": "Organización de participantes para un proyecto"
+            }
+          ],
+          "stems": [
+            {
+              "id": "s1",
+              "label": "Equipo"
+            },
+            {
+              "id": "s2",
+              "label": "Piloto"
+            },
+            {
+              "id": "s3",
+              "label": "Consejo de Clan"
+            }
+          ],
+          "correct": {
+            "s1": "c",
+            "s2": "a",
+            "s3": "b"
+          },
+          "feedback": {
+            "correct": "Estos elementos articulan trabajo, coordinación y deliberación. Los cargos no autorizan a suplantar las decisiones comunitarias.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Estos elementos articulan trabajo, coordinación y deliberación. Los cargos no autorizan a suplantar las decisiones comunitarias."
+          },
+          "references": [
+            {
+              "sourceId": "operativa",
+              "locator": "Clan y coordinación por Piloto Rover, p. PDF 68"
+            },
+            {
+              "sourceId": "progresion",
+              "locator": "Comunidad Rover, pp. PDF 148–151"
+            },
+            {
+              "sourceId": "uniforme",
+              "locator": "Clan, p. PDF 1; edad diferente a la guía operativa, p. PDF 64"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clan-progresion",
+      "community": "clan",
+      "title": "Clan: rutas, servicio y proyección comunitaria",
+      "objective": "Vincular rutas de progresión, proyectos y reflexión sobre la vida en comunidad.",
+      "content": [
+        {
+          "kind": "documented",
+          "text": "La guía presenta la ruta para ser Escudero y la ruta para ser Rover, con referencias a Puente, Camino, Rosa, Investidura y Especialidades. Sus requisitos y relaciones se revisan con el equipo; no se convierten en una certificación obtenida por este curso. La guía relaciona la Rosa con reflexionar sobre la propia trayectoria y el proyecto de vida, y vincula la progresión con experiencias de servicio. La proyección comunitaria pide revisar tanto lo aprendido como los efectos y límites del proyecto, con participación de quienes lo construyeron.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        },
+        {
+          "kind": "own_example",
+          "text": "Tras una jornada comunitaria, el Equipo contrasta lo que planeó con lo ocurrido, escucha a las personas del territorio y acuerda cambios para el siguiente proyecto. El registro incluye aprendizajes y límites, no solo fotografías o una afirmación de éxito.",
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "id": "clan-progresion-01",
+          "type": "single",
+          "prompt": "¿Cómo deben usarse las rutas e insignias del Clan en esta inducción?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Como referencias que se estudian con el equipo y sus requisitos documentados"
+            },
+            {
+              "id": "b",
+              "label": "Como acreditaciones que entrega automáticamente la web"
+            },
+            {
+              "id": "c",
+              "label": "Como sustituto de los proyectos de servicio"
+            }
+          ],
+          "stems": [],
+          "correct": "a",
+          "feedback": {
+            "correct": "La inducción introduce las rutas y su sentido. Los requisitos, la Investidura y los reconocimientos requieren los procesos institucionales correspondientes.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La inducción introduce las rutas y su sentido. Los requisitos, la Investidura y los reconocimientos requieren los procesos institucionales correspondientes."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        },
+        {
+          "id": "clan-progresion-02",
+          "type": "single",
+          "prompt": "¿Qué reflexión se vincula con la Rosa en la guía consultada?",
+          "options": [
+            {
+              "id": "a",
+              "label": "La posición de la persona en una clasificación de participantes"
+            },
+            {
+              "id": "b",
+              "label": "La propia trayectoria, identidad y orientación del proyecto de vida"
+            },
+            {
+              "id": "c",
+              "label": "La cantidad de horas conectada al curso"
+            }
+          ],
+          "stems": [],
+          "correct": "b",
+          "feedback": {
+            "correct": "La Rosa se vincula con la reflexión sobre la trayectoria y el proyecto de vida, dentro de una perspectiva comunitaria.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La Rosa se vincula con la reflexión sobre la trayectoria y el proyecto de vida, dentro de una perspectiva comunitaria."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        },
+        {
+          "id": "clan-progresion-03",
+          "type": "multiple",
+          "prompt": "¿Qué debe incluir una evaluación participativa de un proyecto de servicio?",
+          "options": [
+            {
+              "id": "a",
+              "label": "La voz de la comunidad con la que se trabajó"
+            },
+            {
+              "id": "b",
+              "label": "Solo una lista de logros sin dificultades"
+            },
+            {
+              "id": "c",
+              "label": "Los aprendizajes y límites encontrados"
+            },
+            {
+              "id": "d",
+              "label": "Decisiones de mejora acordadas"
+            }
+          ],
+          "stems": [],
+          "correct": ["a", "c", "d"],
+          "feedback": {
+            "correct": "Evaluar con la comunidad permite reconocer efectos, límites y decisiones de mejora sin imponer una narración única de éxito.",
+            "revise": "Vuelve a la lección y considera lo siguiente: Evaluar con la comunidad permite reconocer efectos, límites y decisiones de mejora sin imponer una narración única de éxito."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        },
+        {
+          "id": "clan-progresion-04",
+          "type": "single",
+          "prompt": "¿Qué relación es pertinente entre progresión y especialidades?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Las especialidades sustituyen cualquier experiencia común"
+            },
+            {
+              "id": "b",
+              "label": "La progresión ignora los intereses particulares"
+            },
+            {
+              "id": "c",
+              "label": "Se articulan experiencias compartidas y desarrollos singulares"
+            }
+          ],
+          "stems": [],
+          "correct": "c",
+          "feedback": {
+            "correct": "La guía distingue un territorio de experiencias comunes y uno de especialidades, que pueden enriquecerse mutuamente.",
+            "revise": "Vuelve a la lección y considera lo siguiente: La guía distingue un territorio de experiencias comunes y uno de especialidades, que pueden enriquecerse mutuamente."
+          },
+          "references": [
+            {
+              "sourceId": "progresion",
+              "locator": "Ruta para ser Escudero, pp. PDF 149–151; Ruta para ser Rover; Puente 155, Camino 161, Rosa 166; Investidura y Especialidades"
+            },
+            {
+              "sourceId": "aec-manual",
+              "locator": "Acompañamiento, autonomía y comunidad: capítulo 1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "community": "ronda",
+      "title": "Un lugar para entrar al juego",
+      "prompt": "Durante un juego de exploración, una participante prefiere observar y un familiar pide que la obliguen a incorporarse. El grupo quiere continuar y solo hay dos personas adultas disponibles. Propón cómo escucharías a la niña, ofrecerías apoyos graduales, mantendrías la seguridad y comunicarías tus decisiones al equipo educativo. No necesitas diagnosticar por qué observa.",
+      "criteria": [
+        {
+          "id": "contexto",
+          "label": "Consideré el contexto y escuché las perspectivas de quienes participan."
+        },
+        {
+          "id": "autonomia",
+          "label": "Propuse apoyos sin sustituir innecesariamente la autonomía."
+        },
+        {
+          "id": "proteccion",
+          "label": "Identifiqué límites de cuidado, privacidad y protección."
+        },
+        {
+          "id": "equipo",
+          "label": "Incluí comunicación con el equipo y una forma de revisar lo acordado."
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "aec-manual",
+          "locator": "Introducción y capítulo 1: acompañar, contexto y límites"
+        },
+        {
+          "sourceId": "operativa",
+          "locator": "Comunidades y consejos, pp. PDF 64–68"
+        },
+        {
+          "sourceId": "proteccion",
+          "locator": "Principios de protección, arts. 11–25"
+        }
+      ]
+    },
+    {
+      "community": "manada",
+      "title": "Una Seisena donde todas las aportaciones cuentan",
+      "prompt": "Una Seisena asigna siempre la lectura y la coordinación a las mismas personas. Un integrante que lee con dificultad está quedando fuera de las tareas y expresa que ya no quiere participar. Propón cómo abrirías el diálogo, redistribuirías responsabilidades con apoyos accesibles y revisarías el acuerdo con la Seisena y el equipo educativo.",
+      "criteria": [
+        {
+          "id": "contexto",
+          "label": "Consideré el contexto y escuché las perspectivas de quienes participan."
+        },
+        {
+          "id": "autonomia",
+          "label": "Propuse apoyos sin sustituir innecesariamente la autonomía."
+        },
+        {
+          "id": "proteccion",
+          "label": "Identifiqué límites de cuidado, privacidad y protección."
+        },
+        {
+          "id": "equipo",
+          "label": "Incluí comunicación con el equipo y una forma de revisar lo acordado."
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "aec-manual",
+          "locator": "Introducción y capítulo 1: acompañar, contexto y límites"
+        },
+        {
+          "sourceId": "operativa",
+          "locator": "Comunidades y consejos, pp. PDF 64–68"
+        },
+        {
+          "sourceId": "proteccion",
+          "locator": "Principios de protección, arts. 11–25"
+        }
+      ]
+    },
+    {
+      "community": "tropa",
+      "title": "Decidir en Patrulla sin abandonar el cuidado",
+      "prompt": "Una Patrulla quiere organizar una salida. La Guía propone decidir todo para ahorrar tiempo, mientras otras personas piden participar. Hay dudas sobre recursos y seguridad. Diseña una mediación que abra la deliberación, distribuya responsabilidades y permita la revisión institucional de la salida sin sustituir la autonomía adolescente.",
+      "criteria": [
+        {
+          "id": "contexto",
+          "label": "Consideré el contexto y escuché las perspectivas de quienes participan."
+        },
+        {
+          "id": "autonomia",
+          "label": "Propuse apoyos sin sustituir innecesariamente la autonomía."
+        },
+        {
+          "id": "proteccion",
+          "label": "Identifiqué límites de cuidado, privacidad y protección."
+        },
+        {
+          "id": "equipo",
+          "label": "Incluí comunicación con el equipo y una forma de revisar lo acordado."
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "aec-manual",
+          "locator": "Introducción y capítulo 1: acompañar, contexto y límites"
+        },
+        {
+          "sourceId": "operativa",
+          "locator": "Comunidades y consejos, pp. PDF 64–68"
+        },
+        {
+          "sourceId": "proteccion",
+          "locator": "Principios de protección, arts. 11–25"
+        }
+      ]
+    },
+    {
+      "community": "clan",
+      "title": "Un servicio construido con el territorio",
+      "prompt": "Un Equipo Rover quiere ofrecer una jornada comunitaria y ya eligió la actividad antes de conversar con la comunidad. Algunas personas del territorio señalan otra prioridad. Propón cómo revisarías el proyecto mediante diálogo, acuerdos de decisión, responsabilidades, recursos y evaluación compartida. Explica también los límites del papel del acompañante.",
+      "criteria": [
+        {
+          "id": "contexto",
+          "label": "Consideré el contexto y escuché las perspectivas de quienes participan."
+        },
+        {
+          "id": "autonomia",
+          "label": "Propuse apoyos sin sustituir innecesariamente la autonomía."
+        },
+        {
+          "id": "proteccion",
+          "label": "Identifiqué límites de cuidado, privacidad y protección."
+        },
+        {
+          "id": "equipo",
+          "label": "Incluí comunicación con el equipo y una forma de revisar lo acordado."
+        }
+      ],
+      "references": [
+        {
+          "sourceId": "aec-manual",
+          "locator": "Introducción y capítulo 1: acompañar, contexto y límites"
+        },
+        {
+          "sourceId": "operativa",
+          "locator": "Comunidades y consejos, pp. PDF 64–68"
+        },
+        {
+          "sourceId": "proteccion",
+          "locator": "Principios de protección, arts. 11–25"
+        }
+      ]
+    }
+  ]
+}

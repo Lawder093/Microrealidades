@@ -1,35 +1,15 @@
-# AEC — Inducción experimental
+# AEC — Curso piloto interactivo 1.1.0
 
-Proyecto institucional **01**, en la ruta existente `/proyectos/acompanamiento-educativo-critico`. Trabajo del 24 de diciembre de 2026 en `feature/psychometric-research-lab`, la misma rama del Laboratorio. No se ha desplegado ni ejecutado SQL remoto.
+La corrección está en `feature/psychometric-research-lab`, junto al Laboratorio. Sin despliegue ni SQL remoto.
 
-## Estado de entrega
+El participante escribe solamente su nombre y entra a la primera lección. No utiliza Micro ID. El recorrido contiene 18 actividades comunes, cuatro especializaciones de ocho actividades y cuatro casos. Se muestra una lección o actividad a la vez, con retroalimentación, navegación, progreso, reanudación y registro descargable.
 
-La extensión del proyecto, el motor formativo, los permisos, la persistencia, las especializaciones, los casos y la revisión educativa están implementados y probados con contenido **enteramente ficticio** en un entorno aislado. El banco ficticio está exclusivamente en `tests/aec-fixtures.mjs`; no se carga desde la aplicación.
+El responsable autorizó crear una **adaptación nueva de los documentos disponibles** al no localizarse el HTML original. El contenido real está en `content/aec/course.json`: no es el banco ficticio de QA ni se presenta como una extracción del HTML. La procedencia y limitaciones están en `content/aec/AEC_Piloto_Adaptacion_Documental.md`.
 
-**El curso educativo real no está habilitado.** No se encontró `AEC_Induccion_Escultismo_Critico_Prototipo.html`. Se solicitó su ubicación. Sus 50 reactivos, cuatro casos, claves, retroalimentaciones y referencias deben extraerse y cotejarse antes de activar el curso. Los siete documentos institucionales tampoco se presentan como originales verificados. No se inventaron ni sustituyeron por preguntas nuevas.
+El curso funciona con almacenamiento local si todavía no está preparado Supabase. La interfaz indica dónde se guarda el avance. El editor y seguimiento remotos están en **MicroAdmin → Curso AEC**, restringidos por Micro ID y permisos AEC.
 
-La presentación institucional original se conserva; la página añade bienvenida, temario y estado documental aun con el motor desactivado. Ningún documento ni resultado afirma que exista una certificación oficial o una medición validada de competencia.
+- [Administración, SQL y edición](02-administracion-y-contenidos.md).
+- [Informe de la corrección](04-correccion-curso-piloto.md).
+- Los documentos 00, 01 y 03 describen la etapa inicial; el informe 04 y estas instrucciones reflejan el funcionamiento actual.
 
-## Documentación
-
-- [Auditoría y arquitectura inicial](00-auditoria-y-arquitectura.md).
-- [Expediente institucional y decisiones](01-expediente.md).
-- [Administración, contenido y activación](02-administracion-y-contenidos.md).
-- [Informe técnico y QA](03-informe-qa.md).
-- Migración aditiva: `supabase/migrations/202612240001_aec_induction.sql`.
-- Verificación de solo lectura: `supabase/setup/aec/01_verificar.sql`.
-
-## Desarrollo y verificación
-
-Usar el runtime Node del proyecto (22.13 o posterior) y las dependencias ya instaladas. No se añadieron dependencias para AEC.
-
-```sh
-npm run lint
-npm test
-npx tsc --noEmit
-npx next build
-```
-
-`npm test` incluye la compilación Vinext y toda la regresión. Los nuevos tests usan PostgreSQL/PGlite, las migraciones y RLS reales, con una pasarela local de autenticación simulada; no consumen datos de candidatos.
-
-Para el recorrido Playwright reproducible, seguir las instrucciones del informe QA: requiere una compilación con las URL y claves ficticias indicadas. Las capturas identifican explícitamente el contenido como ficticio. No deben usarse como fuentes educativas ni importarse en producción.
+Verificaciones: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npx next build`. El recorrido de navegador se reproduce con `scripts/aec/verify-browser.mjs`; usa el contenido real del piloto y participantes ficticios, sin tocar producción.

@@ -8,12 +8,14 @@ export function AecActivity({
   question,
   onSubmit,
   pending,
+  initialValue,
 }: {
   question: Question;
   onSubmit: (value: AecAnswer) => void;
   pending: boolean;
+  initialValue?: AecAnswer;
 }) {
-  const [value, setValue] = useState<AecAnswer | null>(null);
+  const [value, setValue] = useState<AecAnswer | null>(initialValue ?? null);
   const order = Array.isArray(value)
     ? value
     : question.options.map((o) => o.id);

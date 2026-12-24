@@ -1,3 +1,5 @@
+> Etapa histórica inicial. La corrección actual está documentada en [04-correccion-curso-piloto.md](04-correccion-curso-piloto.md) y [02-administracion-y-contenidos.md](02-administracion-y-contenidos.md). El piloto actual permite participar sin cuenta y utiliza la adaptación documental autorizada.
+
 # Informe técnico y QA — AEC
 
 24 de diciembre de 2026 · `feature/psychometric-research-lab`. Alcance: extensión del proyecto institucional 01. No hay push, despliegue ni migraciones remotas. El Laboratorio previo quedó guardado por separado en `f0fce7b`.

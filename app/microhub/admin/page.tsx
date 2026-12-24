@@ -10,5 +10,5 @@ export const metadata = { title: "MicroAdmin — Microrealidades", robots: { ind
 export default async function RootPage({searchParams}:{searchParams:Promise<{tab?:string}>}) {
   const tab=(await searchParams).tab;
   if(tab==="laboratory"||tab==="reliability")redirect(microtalentoPath(tab));
-  return <main className="inner-page microhub-page"><SiteHeader compact /><MicrohubAccess><MicroAdmin /></MicrohubAccess><SiteFooter /></main>;
+  return <main className="inner-page microhub-page"><SiteHeader compact /><MicrohubAccess><MicroAdmin initialTab={tab==="aec"?"aec":"institutions"} /></MicrohubAccess><SiteFooter /></main>;
 }

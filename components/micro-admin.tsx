@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useEcosystem } from "@/components/ecosystem-provider";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
 import { UserAccessForm, type UserAssignments } from "@/components/user-access-form";
+import { AecEditor } from "@/components/aec/editor";
 
 type Organization = { id: string; name: string; status: string };
 type Workspace = {
@@ -533,6 +534,7 @@ export function MicroAdmin({embedded=false,initialTab="institutions",returnHref=
             ? [
                 ["services", "Servicios"],
                 ["catalog", "Catálogo"],
+                ["aec", "Curso AEC"],
               ]
             : []),
           ["invitations", "Invitaciones"],
@@ -549,6 +551,7 @@ export function MicroAdmin({embedded=false,initialTab="institutions",returnHref=
         ))}
       </div>
       <p role="status">{message}</p>
+      {root && tab === "aec" && <AecEditor />}
       {error && (
         <p className="super-battery-error" role="alert">
           {error}

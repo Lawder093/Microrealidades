@@ -1,3 +1,5 @@
+> Etapa histórica inicial. La corrección actual está documentada en [04-correccion-curso-piloto.md](04-correccion-curso-piloto.md) y [02-administracion-y-contenidos.md](02-administracion-y-contenidos.md). El piloto actual permite participar sin cuenta y utiliza la adaptación documental autorizada.
+
 # AEC: auditoría e integración experimental
 
 24 de diciembre de 2026. Rama `feature/psychometric-research-lab`, compartida con el Laboratorio Psicométrico. Sin despliegue ni migraciones remotas.
