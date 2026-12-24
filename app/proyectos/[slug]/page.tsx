@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { AecCourse } from "@/components/aec/course";
+import { aecEnabled } from "@/lib/aec/server";
 import { notFound, redirect } from "next/navigation";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -37,6 +39,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </article>
+      {slug === "acompanamiento-educativo-critico" && <AecCourse enabled={aecEnabled()}/>}
       <SiteFooter />
     </main>
   );
