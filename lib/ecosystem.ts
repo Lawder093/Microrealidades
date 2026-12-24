@@ -23,6 +23,7 @@ export type EcosystemContext = {
     configuration: Record<string, unknown>;
   }>;
   access: Array<{ workspace_id: string; module_id: string; allowed: boolean }>;
+  tool_access?: Array<{ workspace_id: string; module_id: string; tool_id: string; allowed: boolean }>;
 };
 export const isUuid = (value: string): boolean =>
   /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);

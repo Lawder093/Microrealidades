@@ -76,6 +76,7 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
           ),
         ],
       );
+      await tx.query("select set_config('request.headers',$1,true)", [JSON.stringify(headers)]);
       return callback(tx, identity);
     });
   const server = createServer(async (req, res) => {
@@ -201,7 +202,8 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
         const result = await execute(req.headers, (tx) =>
           tx.query(
             `select public.${name}(${args.map(([key], i) => `${quote(key)}=>$${i + 1}`).join(",")}) as value`,
-            args.map(([, v]) => parameter(v)),
+            // PostgREST decodifica arreglos JSON a text[] para esta firma SQL.
+            args.map(([key, v]) => path === "rpc/micro_access_set" && ["p_modules","p_tools"].includes(key) ? v : parameter(v)),
           ),
         );
         return send(result.rows[0].value);

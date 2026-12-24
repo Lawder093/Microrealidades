@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { evaluationGateway, QA_PUBLIC_KEY, QA_SERVICE_KEY, QA_PASSWORD } from "../tests/ecosystem-gateway.mjs";
-import { asUser, ids } from "../tests/ecosystem-db.mjs";
+import { asUser, ids, assignAccess } from "../tests/ecosystem-db.mjs";
 import { createTsLoader } from "../tests/load-typescript.mjs";
 const { chromium, webkit } = await import(process.env.E2E_PLAYWRIGHT_MODULE);
 const app = "http://127.0.0.1:4892", out = process.env.E2E_OUTPUT ?? "/private/tmp/leadership-e2e";
@@ -22,6 +22,7 @@ try {
   const org = await command("organization.create", { name: "Coordinación QA sintética" });
   await command("membership.set", { organization_id: org.id, workspace_id: org.workspace_id, email: "professional@example.invalid", role: "professional" });
   await command("contract.create", { organization_id: org.id, kind: "trial", modules: ["microtalento"] });
+  await assignAccess(gateway.db,org.workspace_id,ids.professional);
   let ready = false;
   for (let i = 0; i < 100; i++) { try { if ((await fetch(app + "/ingresar")).ok) { ready = true; break; } } catch {} await new Promise((r) => setTimeout(r, 200)); }
   assert.ok(ready);

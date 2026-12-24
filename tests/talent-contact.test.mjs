@@ -3,7 +3,7 @@ import test from "node:test";
 import {createHash} from "node:crypto";
 import {createTsLoader} from "./load-typescript.mjs";
 import {evaluationGateway,QA_PUBLIC_KEY,QA_SERVICE_KEY} from "./ecosystem-gateway.mjs";
-import {ids,asUser} from "./ecosystem-db.mjs";
+import {ids,asUser,assignAccess} from "./ecosystem-db.mjs";
 const load=createTsLoader(),{talentContact,emptyTalentContact,contactPdfFields}=load("lib/talent-contact.ts"),{createContactSheetPdf}=load("lib/evaluation-pdf.ts");
 const fake={...emptyTalentContact,nombre:"Persona ficticia QA",edad:38,pretension_mensual_neta_mxn:14000,lugar_origen:"Ciudad ficticia",escolaridad:"Licenciatura sintética\nPosgrado en proceso",experiencia:"Ejemplo ficticio para pruebas.",referencias_laborales:"En proceso",psicometria_observaciones:"Pendiente de revisión profesional"};
 test("ficha: esquema estricto, campos opcionales y PDF paginado sin omitir notas",()=>{
@@ -22,6 +22,7 @@ test("fichas reales de API: aislamiento, historia, concurrencia, PDF y conservac
  org=await command("organization.create",{name:"Ficha sintética QA"});
  for(const email of ["professional@example.invalid","other@example.invalid"])await command("membership.set",{organization_id:org.id,workspace_id:org.workspace_id,email,role:"professional"});
  await command("contract.create",{organization_id:org.id,kind:"trial",modules:["microtalento"]});
+ for(const user of [ids.professional,ids.other])await assignAccess(gateway.db,org.workspace_id,user);
  const {battery}=await (await recruiter.POST(req("",{action:"create-battery",name:"Ficha sintética",tests:[{prueba_id:"clinical-personalidad_trabajo"}]}))).json();
  session=(await (await recruiter.POST(req("",{action:"create-session",batteryId:battery.id}))).json()).session;
  const started=await candidate.POST(req("",{action:"start",code:session.codigo,accessToken:session.access_token,name:"Identidad ficticia original",age:32}));assert.equal(started.status,200,await started.clone().text());const data=await started.json(),cookie=started.headers.get("set-cookie").split(";")[0];

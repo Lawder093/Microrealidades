@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
+import { useEcosystem } from "@/components/ecosystem-provider";
+import { canEnterModule } from "@/lib/module-access";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -15,8 +17,9 @@ const navigation = [
 
 export function SiteHeader({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
-  const { loading } = useMicrohubAuth();
-  const links = [...navigation, { label: "Ingresar", href: "/ingresar" }];
+  const { session, loading } = useMicrohubAuth();
+  const { data, workspaceId } = useEcosystem();
+  const links = [...navigation.filter(item => item.href !== "/microtalento" || (!session && !loading) || canEnterModule(data, workspaceId, "microtalento")), { label: "Ingresar", href: "/ingresar" }];
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);

@@ -41,7 +41,7 @@ export function EcosystemProvider({ children }: { children: ReactNode }) {
       (entry) =>
         entry.id === selected?.id && selected.userId === session?.user.id,
     )?.id ??
-    data?.workspaces.find(space=>data.access.some(entry=>entry.workspace_id===space.id&&entry.allowed))?.id ??
+    data?.workspaces.find(space=>data.access.some(entry=>entry.workspace_id===space.id&&entry.allowed)||data.tool_access?.some(entry=>entry.workspace_id===space.id&&entry.allowed))?.id ??
     data?.workspaces[0]?.id ??
     "";
 
@@ -85,9 +85,14 @@ export function EcosystemProvider({ children }: { children: ReactNode }) {
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") void reload();
     }, 60000);
+    const refreshVisible = () => { if (document.visibilityState === "visible") void reload(); };
+    window.addEventListener("focus", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
     return () => {
       clearTimeout(initial);
       clearInterval(interval);
+      window.removeEventListener("focus", refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
     };
   }, [session, reload]);
 

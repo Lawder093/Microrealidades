@@ -124,6 +124,8 @@ try {
     kind: "trial",
     modules: ["microtalento"],
   });
+  await command("access.assign",{workspace_id:a.workspace_id,user_id:gateway.ids.professional,modules:["microtalento"],tools:[]});
+  await command("access.assign",{workspace_id:b.workspace_id,user_id:gateway.ids.other,modules:["microtalento"],tools:[]});
   assert.equal(
     (await call("/api/ecosystem", professional)).access.find(
       (e) =>

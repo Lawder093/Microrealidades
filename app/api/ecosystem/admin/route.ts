@@ -4,6 +4,13 @@ import {
   identityRpc,
   identityUser,
 } from "@/lib/micro-id-server";
+import { z } from "zod";
+
+const assignment = z.object({
+  workspace_id: z.string().uuid(), user_id: z.string().uuid(),
+  modules: z.array(z.string().max(100)).max(40),
+  tools: z.array(z.enum(["microtalento.laboratory"])).max(1),
+}).strict();
 
 export async function GET(request: Request) {
   try {
@@ -11,10 +18,12 @@ export async function GET(request: Request) {
     const organization = new URL(request.url).searchParams.get(
       "organization_id",
     );
+    const [snapshot, assignments] = await Promise.all([
+      identityRpc<Record<string, unknown>>(token, "micro_admin_snapshot", { p_org: organization || null }),
+      identityRpc<Record<string,unknown>>(token, "micro_access_snapshot", { p_org: organization || null }),
+    ]);
     return Response.json(
-      await identityRpc(token, "micro_admin_snapshot", {
-        p_org: organization || null,
-      }),
+      { ...snapshot, ...assignments },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -42,6 +51,13 @@ export async function POST(request: Request) {
     if (!body.action || !body.data || typeof body.data !== "object")
       throw new AccessError("Completa la operación.", 400);
     const data = { ...body.data };
+    if (body.action === "access.assign") {
+      const parsed = assignment.safeParse(data);
+      if (!parsed.success) throw new AccessError("Completa una asignación válida de usuario, espacio y herramientas.", 400);
+      return Response.json(await identityRpc(token, "micro_access_set", {
+        p_workspace: parsed.data.workspace_id, p_user: parsed.data.user_id, p_modules: parsed.data.modules, p_tools: parsed.data.tools,
+      }), { headers: { "Cache-Control": "private, no-store" } });
+    }
     let invitationToken = "";
     if (body.action === "invitation.create") {
       invitationToken = Array.from(

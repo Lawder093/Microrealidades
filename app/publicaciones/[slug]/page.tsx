@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResearchPublicationInvitations } from "@/components/research/publication-invitations";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -109,6 +110,7 @@ export default async function PostPage({
             />
           )}
           <BlogArticleBody body={post.body} format={post.body_format} />
+          <ResearchPublicationInvitations postId={post.id}/>
           {post.tags.length > 0 && (
             <ul className="blog-tags" aria-label="Etiquetas">
               {post.tags.map((tag) => (

@@ -1,3 +1,4 @@
+import { researchEnabled } from "@/lib/research/server";
 import { MicrohubWorkbench } from "@/components/microhub-workbench";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -25,7 +26,7 @@ export default function MicrohubPage() {
           Explora las herramientas del ecosistema y entra a los módulos de tu paquete. Las evaluaciones y sus reportes tienen su propio espacio en Microtalento.
         </p>
       </section>
-      <MicrohubWorkbench />
+      <MicrohubWorkbench researchEnabled={researchEnabled()} />
       <SiteFooter />
     </main>
   );

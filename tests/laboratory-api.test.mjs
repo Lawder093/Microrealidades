@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createTsLoader } from "./load-typescript.mjs";
 import { evaluationGateway, QA_PUBLIC_KEY, QA_SERVICE_KEY } from "./ecosystem-gateway.mjs";
-import { ids, asUser } from "./ecosystem-db.mjs";
+import { ids, asUser, assignAccess } from "./ecosystem-db.mjs";
 import { readFile } from "node:fs/promises";
 
 test("laboratorio: permisos, revisiones, recuperación, muestras y retiro seguro de ligas",async t=>{
@@ -56,6 +56,7 @@ test("laboratorio: permisos, revisiones, recuperación, muestras y retiro seguro
   await command("membership.set",{organization_id:org.id,workspace_id:org.workspace_id,email:"professional@example.invalid",role:"professional"});
   await command("membership.set",{organization_id:org.id,workspace_id:org.workspace_id,email:"other@example.invalid",role:"professional"});
   await command("contract.create",{organization_id:org.id,kind:"trial",modules:["microtalento"]});
+  for(const user of [ids.professional,ids.other])await assignAccess(gateway.db,org.workspace_id,user);
   const talent=(body,token=professional)=>recruiter.POST(request("",body,token,org.workspace_id));
   const battery=await (await talent({action:"create-battery",name:"Batería ficticia",tests:[{prueba_id:"clinical-personalidad_trabajo"}]})).json();
   const created=await talent({action:"create-session",batteryId:battery.battery.id});assert.equal(created.status,200,await created.clone().text());const session=(await created.json()).session;

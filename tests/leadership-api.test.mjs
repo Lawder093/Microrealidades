@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createHash } from "node:crypto";
 import { evaluationGateway, QA_PUBLIC_KEY, QA_SERVICE_KEY } from "./ecosystem-gateway.mjs";
-import { asUser, ids } from "./ecosystem-db.mjs";
+import { asUser, ids, assignAccess } from "./ecosystem-db.mjs";
 import { createTsLoader } from "./load-typescript.mjs";
 
 test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de punta a punta", async (t) => {
@@ -37,6 +37,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
   const org = await command("organization.create", { name: "Liderazgo sintético QA" });
   await command("membership.set", { organization_id: org.id, workspace_id: org.workspace_id, email: "professional@example.invalid", role: "professional" });
   const contract = await command("contract.create", { organization_id: org.id, kind: "trial", modules: ["microtalento"] });
+  await assignAccess(gateway.db, org.workspace_id, ids.professional);
   const postRecruiter = (body, auth = token) => recruiter.POST(request(body, auth, org.workspace_id));
   let created, started, cookie, answers;
   try {

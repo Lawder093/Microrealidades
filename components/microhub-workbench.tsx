@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ResearchEntry } from "@/components/research/entry";
 import dynamic from "next/dynamic";
 import { Suspense, useId, type KeyboardEvent } from "react";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
@@ -10,6 +11,7 @@ import { WorkspaceSelector, ModuleCatalog } from "@/components/module-catalog";
 import { MicrohubAccess, MicrohubAccount } from "@/components/microhub-access";
 import { useSearchParams } from "next/navigation";
 import { microtalentoPath, microtalentoSection, microtalentoSections } from "@/lib/microtalento-navigation";
+import { canUseModule, canUseTool } from "@/lib/module-access";
 import type { RecruiterView } from "@/components/super-battery-01";
 import styles from "./microhub-workbench.module.css";
 
@@ -51,7 +53,7 @@ const tools: Array<{ id: RecruiterView; label: string }> = [
 ];
 const Laboratory = dynamic(() => import("@/components/admin/laboratory-panel").then(module => module.LaboratoryPanel), {loading:()=> <p role="status">Abriendo laboratorio…</p>});
 
-export function MicrohubWorkbench() {
+export function MicrohubWorkbench({researchEnabled=false}:{researchEnabled?:boolean}) {
   const { session, loading } = useMicrohubAuth();
   if (loading)
     return (
@@ -60,7 +62,7 @@ export function MicrohubWorkbench() {
       </section>
     );
   if (!session) return <MicrohubPreview />;
-  return <section className="hub-section" data-microhub-state="catalog"><div className="hub-section-heading"><p className="section-label">MicroHub · Catálogo de herramientas</p><h2>Elige tu <em>espacio.</em></h2><p>Microtalento reúne las pruebas, aplicaciones y reportes de tu equipo.</p></div><MicrohubAccount /><ModuleCatalog /></section>;
+  return <section className="hub-section" data-microhub-state="catalog"><div className="hub-section-heading"><p className="section-label">MicroHub · Catálogo de herramientas</p><h2>Elige tu <em>espacio.</em></h2><p>Consulta las herramientas habilitadas para tu cuenta y espacio de trabajo.</p></div><MicrohubAccount /><ModuleCatalog />{researchEnabled&&<ResearchEntry/>}</section>;
 }
 
 export function MicrotalentoWorkbench() {
@@ -77,24 +79,16 @@ function ProfessionalWorkbench() {
   const { session, signOut } = useMicrohubAuth();
   const { data, loading, error, workspaceId, reload } = useEcosystem();
   const query=useSearchParams();
-  const active={workspace:workspaceId,module:"microtalento",tool:microtalentoSection(query.get("seccion"))};
-  const modules =
-    data?.modules.filter((module) => module.id === "microtalento" && module.status !== "disabled") ?? [];
-  const activeModule =
-    modules.find((module) => module.id === active.module) ?? modules[0];
-  const allowed = Boolean(
-    activeModule?.status === "active" &&
-      data?.access.some(
-        (entry) =>
-          entry.workspace_id === workspaceId &&
-          entry.module_id === activeModule.id &&
-          entry.allowed,
-      ),
-  );
-  const administrator = Boolean(
-    data?.permissions.superadmin ||
-      data?.organizations.some((org) => org.role === "institution_admin"),
-  );
+  const allowed = canUseModule(data, workspaceId, "microtalento");
+  const laboratory = canUseTool(data, workspaceId, "microtalento", "laboratory");
+  const reliability = canUseTool(data, workspaceId, "microtalento", "reliability");
+  const administrator = Boolean(data?.permissions.superadmin || data?.organizations.some(org => org.role === "institution_admin"));
+  const sections = microtalentoSections.filter(section => section.id === "laboratory" ? laboratory : section.id === "reliability" ? reliability : section.id === "team" ? administrator : allowed);
+  const selected = query.get("seccion");
+  const active={workspace:workspaceId,module:"microtalento",tool:selected ? microtalentoSection(selected) : sections[0]?.id ?? "configure"};
+  const sectionAllowed=sections.some(section=>section.id===active.tool);
+  const modules=data?.modules.filter(module=>module.id==="microtalento" && allowed)??[];
+  const activeModule=modules[0];
   const workspace = data?.workspaces.find((space) => space.id === workspaceId);
   const navigationReady=Boolean(data&&!loading&&(!data.workspaces.length||workspaceId));
   const organization = data?.organizations.find(
@@ -111,7 +105,7 @@ function ProfessionalWorkbench() {
     activeModule?.id === "microtalento"
       ? "Talento"
       : (activeModule?.name ?? "Tus herramientas");
-  const toolLabel = microtalentoSections.find(section=>section.id===active.tool)!.label;
+  const toolLabel = sectionAllowed ? microtalentoSections.find(section=>section.id===active.tool)!.label : "Acceso restringido";
   return (
     <section
       className={`microhub-preview-section ${styles.root}`}
@@ -144,7 +138,7 @@ function ProfessionalWorkbench() {
             {workspace?.name ?? "Sin espacio asignado"}
           </span>
         </div>
-        <div
+        {sections.length>0&&<div
           className={`preview-tabs ${styles.tabs}`}
           role="tablist"
           aria-label="Áreas de Microtalento"
@@ -203,16 +197,16 @@ function ProfessionalWorkbench() {
               Administración<small>Usuarios y servicios</small>
             </button>
           )}
-          {data?.permissions.superadmin && <button type="button" role="tab" onKeyDown={moveTab} tabIndex={active.tool==="laboratory"?0:-1} id={`${id}-laboratory`} aria-controls={`${id}-content`} aria-selected={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio<small>Reactivos y evidencia</small></button>}
+          {laboratory && <button type="button" role="tab" onKeyDown={moveTab} tabIndex={active.tool==="laboratory"?0:-1} id={`${id}-laboratory`} aria-controls={`${id}-content`} aria-selected={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio<small>Reactivos y evidencia</small></button>}
           {data?.permissions.superadmin && <button type="button" role="tab" onKeyDown={moveTab} tabIndex={active.tool==="reliability"?0:-1} id={`${id}-reliability`} aria-controls={`${id}-content`} aria-selected={active.tool==="reliability"} onClick={()=>selectTool("reliability")}>Fiabilidad · Interno<small>Informes y documentación</small></button>}
-        </div>
-        {data?.permissions.superadmin && <div className={styles.internalEntry}><span>Laboratorio y evidencia accesibles solo a superadministración.</span></div>}
+        </div>}
+        {data?.permissions.superadmin && <div className={styles.internalEntry}><span>Fiabilidad y documentación interna reservadas a superadministración.</span></div>}
         <div className={`preview-workspace ${styles.workspace}`}>
           <aside className="preview-tools">
-            <label className={styles.mobileTools}>Ir a una herramienta<select disabled={!navigationReady} value={active.tool} onChange={event=>selectTool(event.target.value)}>{tools.map(tool=><option key={tool.id} value={tool.id}>{tool.label}</option>)}{administrator&&<option value="team">Administración</option>}{data?.permissions.superadmin&&<><option value="laboratory">Laboratorio</option><option value="reliability">Fiabilidad · Interno</option></>}</select></label>
+            {sections.length>0&&<label className={styles.mobileTools}>Ir a una herramienta<select disabled={!navigationReady} value={sectionAllowed?active.tool:""} onChange={event=>selectTool(event.target.value)}>{!sectionAllowed&&<option value="" disabled>Selecciona una herramienta</option>}{sections.map(section=><option key={section.id} value={section.id}>{section.label}</option>)}</select></label>}
             <div className="preview-tools-heading">
               <p className="preview-eyebrow">Herramientas</p>
-              <h3>{active.tool === "laboratory" ? "Laboratorio" : active.tool === "reliability" ? "Fiabilidad" : active.tool === "team" ? "Administración" : moduleLabel}</h3>
+              <h3>{!sectionAllowed?"Tus herramientas":active.tool === "laboratory" ? "Laboratorio" : active.tool === "reliability" ? "Fiabilidad" : active.tool === "team" ? "Administración" : moduleLabel}</h3>
               <p>
                 {allowed
                   ? "Baterías, candidatos y resultados de tu espacio."
@@ -220,7 +214,7 @@ function ProfessionalWorkbench() {
               </p>
             </div>
             <nav aria-label="Herramientas de tu espacio">
-              {activeModule?.id === "microtalento" &&
+              {allowed &&
                 tools.map((tool) => (
                   <button
                     type="button"
@@ -240,7 +234,7 @@ function ProfessionalWorkbench() {
                   Usuarios y permisos
                 </button>
               )}
-            {data?.permissions.superadmin&&<button type="button" aria-pressed={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio</button>}
+            {laboratory&&<button type="button" aria-pressed={active.tool==="laboratory"} onClick={()=>selectTool("laboratory")}>Laboratorio</button>}
             {data?.permissions.superadmin&&<button type="button" aria-pressed={active.tool==="reliability"} onClick={()=>selectTool("reliability")}>Fiabilidad · Interno</button>}
             </nav>
             <div className={styles.workspacePicker}>
@@ -250,8 +244,8 @@ function ProfessionalWorkbench() {
           <div
             className={`preview-panel ${styles.panel}`}
             id={`${id}-content`}
-            role="tabpanel"
-            aria-labelledby={
+            role={sections.length ? "tabpanel" : undefined}
+            aria-labelledby={!sectionAllowed ? undefined :
               active.tool === "laboratory" ? `${id}-laboratory` : active.tool === "reliability" ? `${id}-reliability` : active.tool === "team"
                 ? `${id}-team`
                 : activeModule
@@ -259,14 +253,14 @@ function ProfessionalWorkbench() {
                   : undefined
             }
             aria-label={
-              !activeModule && active.tool !== "team"
+              !sectionAllowed || (!activeModule && active.tool !== "team")
                 ? "Tu espacio de trabajo"
                 : undefined
             }
           >
             <div className="preview-panel-path">
               <span>
-                {active.tool === "laboratory" || active.tool === "reliability" ? "Interno" : active.tool === "team" ? "Administración" : moduleLabel} /{" "}
+                {!sectionAllowed?"Tu espacio":active.tool === "laboratory" || active.tool === "reliability" ? "Interno" : active.tool === "team" ? "Administración" : moduleLabel} /{" "}
                 {toolLabel}
               </span>
               <span>Espacio de trabajo</span>
@@ -284,9 +278,11 @@ function ProfessionalWorkbench() {
               </div>
             ) : loading && !data ? (
               <p role="status">Consultando tus servicios…</p>
-            ) : ((active.tool==="laboratory"||active.tool==="reliability")&&!data?.permissions.superadmin)||(active.tool==="team"&&!administrator) ? (
-              <div className={styles.empty}><h3>Acceso restringido.</h3><p>Tu cuenta no tiene permisos para esta sección.</p><button className="preview-secondary" onClick={()=>selectTool("configure")}>Volver a mis evaluaciones</button></div>
-            ) : active.tool === "laboratory" && data?.permissions.superadmin ? <Laboratory /> : active.tool === "reliability" && data?.permissions.superadmin ? <Reliability /> : active.tool === "team" && administrator ? (
+            ) : sections.length===0 ? (
+              <div className={styles.empty}><h3>Tu cuenta ya está lista.</h3><p>Todavía no dispones de accesos habilitados en este espacio. Tu administrador puede asignarte las herramientas correspondientes.</p><button className="preview-secondary" onClick={()=>void reload()}>Actualizar mis accesos</button><Link href="/micro-id">Revisar mi cuenta</Link></div>
+            ) : !sectionAllowed ? (
+              <div className={styles.empty}><h3>Acceso restringido.</h3><p>Tu cuenta no tiene permisos para esta sección.</p><button className="preview-secondary" onClick={()=>selectTool(sections[0].id)}>Volver a mis herramientas</button></div>
+            ) : active.tool === "laboratory" && laboratory ? <Laboratory key={data?.permissions.superadmin?"root":workspaceId}/> : active.tool === "reliability" && reliability ? <Reliability /> : active.tool === "team" && administrator ? (
               <Admin embedded initialTab="users" returnHref="/microtalento" />
             ) : !allowed ? (
               <div className={styles.empty}>

@@ -20,13 +20,13 @@ export async function labSource(id: string): Promise<LabDefinition> {
     })),
   });
 }
-export async function labRevision(token: string, id: string, revision?: number) {
+export async function labRevision(token: string, id: string, revision?: number, headers: HeadersInit = {}) {
   if (!/^[a-f0-9-]{36}$/i.test(id)) throw new AccessError("Prototipo inválido.", 400);
-  const prototypes = await identityRest<Array<{id:string;current_revision:number;archived:boolean;source_test_id:string}>>(token, `micro_lab_prototypes?id=eq.${id}&select=id,current_revision,archived,source_test_id&limit=1`);
+  const prototypes = await identityRest<Array<{id:string;current_revision:number;archived:boolean;source_test_id:string}>>(token, `micro_lab_prototypes?id=eq.${id}&select=id,current_revision,archived,source_test_id&limit=1`, { headers });
   if (!prototypes[0]) throw new AccessError("Prototipo no encontrado.", 404);
   const n = revision ?? prototypes[0].current_revision;
   if (!Number.isInteger(n) || n < 1) throw new AccessError("Revisión inválida.", 400);
-  const rows = await identityRest<Array<{definition:LabDefinition;revision:number}>>(token, `micro_lab_revisions?prototype_id=eq.${id}&revision=eq.${n}&select=definition,revision&limit=1`);
+  const rows = await identityRest<Array<{definition:LabDefinition;revision:number}>>(token, `micro_lab_revisions?prototype_id=eq.${id}&revision=eq.${n}&select=definition,revision&limit=1`, { headers });
   if (!rows[0]) throw new AccessError("Revisión no encontrada.", 404);
   return { ...prototypes[0], revision: n, definition: laboratoryDefinition.parse(rows[0].definition) };
 }

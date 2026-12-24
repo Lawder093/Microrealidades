@@ -16,6 +16,7 @@ export function createTsLoader(root = fileURLToPath(new URL("..", import.meta.ur
     cache.set(file, loaded);
     if (file.endsWith(".json")) return loaded.exports = JSON.parse(readFileSync(file, "utf8"));
     const compiled = ts.transpileModule(readFileSync(file, "utf8"), {
+      fileName: file,
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
     }).outputText;
     const resolve = (name) => {

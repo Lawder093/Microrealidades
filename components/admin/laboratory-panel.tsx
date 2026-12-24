@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
+import { useEcosystem } from "@/components/ecosystem-provider";
 import { labCsv, type LabDefinition } from "@/lib/laboratory";
 import type { LabAnalysis } from "@/lib/laboratory-statistics";
 import { LaboratoryResources } from "./laboratory-resources";
@@ -49,7 +50,9 @@ function Analysis({analysis,sample}:{analysis:LabAnalysis;sample:Sample|null}) {
 }
 
 export function LaboratoryPanel() {
-  const {authFetch}=useMicrohubAuth();
+  const {authFetch:globalFetch}=useMicrohubAuth();
+  const {data:context,workspaceFetch}=useEcosystem();
+  const authFetch=context?.permissions.superadmin?globalFetch:workspaceFetch;
   const [area,setArea]=useState("psychometry"),[resourceDirty,setResourceDirty]=useState(false);
   const [catalog,setCatalog]=useState<Array<{id:string;title:string;items:number;current:boolean}>>([]);
   const [prototypes,setPrototypes]=useState<Prototype[]>([]);

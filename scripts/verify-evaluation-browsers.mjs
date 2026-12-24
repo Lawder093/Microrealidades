@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { createServer as httpsServer } from "node:https";
 import { request as httpRequest } from "node:http";
 import { evaluationGateway, QA_PUBLIC_KEY, QA_SERVICE_KEY } from "../tests/ecosystem-gateway.mjs";
-import { asUser, ids } from "../tests/ecosystem-db.mjs";
+import { asUser, ids, assignAccess } from "../tests/ecosystem-db.mjs";
 import { applyFullTestBattery, fullTestOrder } from "../tests/evaluation-browser-flow.mjs";
 import { launchFirefoxWebDriver } from "../tests/firefox-webdriver.mjs";
 import { createTsLoader } from "../tests/load-typescript.mjs";
@@ -36,6 +36,7 @@ try {
   const org = await command("organization.create", { name: "QA ocho pruebas multiplataforma" });
   await command("membership.set", { organization_id: org.id, workspace_id: org.workspace_id, email: "professional@example.invalid", role: "professional" });
   await command("contract.create", { organization_id: org.id, kind: "trial", modules: ["microtalento"] });
+  await assignAccess(gateway.db,org.workspace_id,ids.professional);
   const token = (await gateway.session(ids.professional)).access_token;
   const headers = { authorization: `Bearer ${token}`, "content-type": "application/json", "x-microhub-workspace": org.workspace_id };
   let ready = false;

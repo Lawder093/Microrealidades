@@ -56,3 +56,21 @@ export async function editorialAccess(
     throw new AccessError("Tu cuenta no tiene ese permiso editorial.");
   return { token, user };
 }
+
+/** Herramientas internas se autorizan aparte de la operación del módulo. */
+export async function workspaceToolAccess(request: Request, moduleId: string, toolId: string) {
+  const identity = await identityUser(request);
+  if (moduleId !== "microtalento" || toolId !== "laboratory") throw new AccessError("Herramienta no disponible.");
+  if (await identityRpc<boolean>(identity.token, "micro_is_root")) return { ...identity, workspaceId: "", root: true };
+  let workspaceId = request.headers.get("x-microhub-workspace") ?? "";
+  if (!workspaceId) {
+    const context = await identityRpc<EcosystemContext>(identity.token, "micro_context");
+    const choices = context.tool_access?.filter(a => a.module_id === moduleId && a.tool_id === toolId && a.allowed) ?? [];
+    if (choices.length !== 1) throw new AccessError("Selecciona un espacio con esta herramienta asignada.");
+    workspaceId = choices[0].workspace_id;
+  }
+  if (!isUuid(workspaceId) || !await identityRpc<boolean>(identity.token, "micro_can_tool", {
+    p_workspace: workspaceId, p_module: moduleId, p_tool: toolId,
+  })) throw new AccessError("Esta herramienta no está asignada a tu cuenta en este espacio.");
+  return { ...identity, workspaceId, root: false };
+}

@@ -3,6 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import React from "react";
+import { createTsLoader } from "./load-typescript.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const require = createRequire(import.meta.url);
@@ -18,12 +19,16 @@ function MockLink(props) {
   return React.createElement("a", attributes);
 }
 
-function headerMarkup(auth, pathname="/") {
+const moduleAccess=createTsLoader()("lib/module-access.ts");
+const assigned={modules:[{id:"microtalento",status:"active"}],access:[{workspace_id:"qa",module_id:"microtalento",allowed:true}],permissions:{superadmin:false}};
+function headerMarkup(auth, pathname="/", data=assigned) {
   const compiledModule = { exports: {} };
   const load = (name) => {
     if (name === "next/link") return MockLink;
     if (name === "next/navigation") return { usePathname: () => pathname };
     if (name === "@/components/microhub-auth-provider") return { useMicrohubAuth: () => auth };
+    if (name === "@/components/ecosystem-provider") return { useEcosystem: () => ({data,workspaceId:"qa"}) };
+    if (name === "@/lib/module-access") return moduleAccess;
     return require(name);
   };
   new Function("require", "module", "exports", compiled)(load, compiledModule, compiledModule.exports);
@@ -41,7 +46,7 @@ for (const [state, auth] of [
     assert.match(html, /<a[^>]*href="\/ingresar"[^>]*class="access-entry-button"[^>]*>Ingresar<\/a>/);
     assert.match(html, /aria-label="Navegación principal"/);
     assert.match(html, /aria-controls="site-navigation"/);
-    assert.match(html, /href="\/microhub"[^>]*>MicroHub<\/a><a[^>]*href="\/microtalento"[^>]*>Microtalento<\/a>/);
+    assert.match(html, /href="\/microhub"[^>]*>MicroHub<\/a>/);
   });
 }
 test("Microtalento y las ligas de candidatos resaltan su entrada en el navbar",()=>{
@@ -50,4 +55,9 @@ test("Microtalento y las ligas de candidatos resaltan su entrada en el navbar",(
     assert.match(html,/<a[^>]*href="\/microtalento"[^>]*aria-current="page"[^>]*>/);
     assert.doesNotMatch(html,/<a[^>]*href="\/microhub"[^>]*aria-current="page"[^>]*>/);
   }
+});
+test("el navbar oculta Microtalento al usuario sin asignación y evita mostrarlo antes de cargar permisos",()=>{
+  const user={session:{user:{id:"qa-user"}},loading:false};
+  for(const data of [null,{...assigned,access:[]}])assert.doesNotMatch(headerMarkup(user,"/",data),/href="\/microtalento"/);
+  assert.match(headerMarkup(user),/href="\/microtalento"/);
 });

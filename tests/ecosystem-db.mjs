@@ -43,7 +43,7 @@ export async function database(until = "9999") {
   return db;
 }
 
-export async function asUser(db, user, action, session) {
+export async function asUser(db, user, action, session, headers = {}) {
   session ??= {
     [ids.registered]: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
     [ids.root]: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
@@ -67,6 +67,12 @@ export async function asUser(db, user, action, session) {
         }),
       ],
     );
+    await tx.query("select set_config('request.headers',$1,true)", [JSON.stringify(headers)]);
     return action(tx);
   });
+}
+
+/** Asignación explícita del administrador, sin sustituir reglas comerciales en QA. */
+export async function assignAccess(db, workspace, user, modules = ["microtalento"], tools = []) {
+  return asUser(db, ids.root, tx => tx.query("select micro_access_set($1,$2,$3,$4)", [workspace, user, modules, tools]));
 }

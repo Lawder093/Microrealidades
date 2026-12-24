@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useEcosystem } from "@/components/ecosystem-provider";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
+import { UserAccessForm, type UserAssignments } from "@/components/user-access-form";
 
 type Organization = { id: string; name: string; status: string };
 type Workspace = {
@@ -25,7 +26,7 @@ type Package = {
   is_active: boolean;
   modules: string[] | null;
 };
-type Snapshot = {
+type Snapshot = UserAssignments & {
   is_root: boolean;
   organizations: Organization[];
   workspaces: Workspace[];
@@ -673,6 +674,7 @@ export function MicroAdmin({embedded=false,initialTab="institutions",returnHref=
             </label>
             <EnabledField />
           </CommandForm>
+          <UserAccessForm snapshot={snapshot} command={command}/>
           {root && (
             <CommandForm
               title="Permisos editoriales"

@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-12-17T21:30:49.653Z",
+  "method": "Playwright: recorte de una pregunta renderizada, sin respuestas; WebP con encuadre uniforme.",
+  "captures": [
+    {
+      "id": "clinical-cleaver_disc",
+      "image": "/images/microtalento/catalogo/comportamiento-laboral.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 21232,
+      "sha256": "a62fba7bb72c93ee9e45083a9fa5014eec7ee4ace1399f15ac8b8d08b8bd3cb2",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-dieciseis_factores",
+      "image": "/images/microtalento/catalogo/rasgos-laborales.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 12378,
+      "sha256": "638166fb8b1f567c3fb6f4d1004582cf1f379fba951dac5b88cd8f9bc161ac8e",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-personalidad_trabajo",
+      "image": "/images/microtalento/catalogo/acompanamiento-infantil.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 11942,
+      "sha256": "e3a92d8a9c5b8e5d0ffadd551b2b5a768256f233181d5802446b8ea9696c841a",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-etica_profesionalismo_v2",
+      "image": "/images/microtalento/catalogo/etica-profesionalismo.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 25538,
+      "sha256": "162cbc7df13bb3b51aa98bec6df6bd2d1ec7ac947df8df82c7407088d3840615",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-habilidades_conocimientos_v2",
+      "image": "/images/microtalento/catalogo/intervencion-profesional.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 24382,
+      "sha256": "320ce2f184c993f90006126a4e6e94e56862a1a02674a793e3b43e6b5c0e44cc",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-relacion_terapeutica_v2",
+      "image": "/images/microtalento/catalogo/vinculo-terapeutico.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 20726,
+      "sha256": "e0009b463fcdcd5d97298effca96842f9e568277373fa02c2c6a42b045171bb6",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-conocimientos_autismo_v2",
+      "image": "/images/microtalento/catalogo/aria-autismo.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 32398,
+      "sha256": "a23f02c47a34c71c8b2e28cca81179fc505367e3c6eb4f70084436ef360fbf5e",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    },
+    {
+      "id": "clinical-liderazgo_coordinacion_v2",
+      "image": "/images/microtalento/catalogo/liderazgo-equipos.webp",
+      "width": 1100,
+      "height": 500,
+      "bytes": 29152,
+      "sha256": "69dbc122414bb03d6422795c9cd63bf5c2e554f14bbb1ae89d00c75e5e3c2760",
+      "selector": ".super-battery-dimension article:first-of-type",
+      "crop": "Solo enunciado y opciones, con márgenes simétricos",
+      "source": "Interfaz real del candidato · sesión sintética local",
+      "unselected": true
+    }
+  ]
+}

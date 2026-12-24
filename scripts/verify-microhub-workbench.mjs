@@ -10,7 +10,7 @@ import {
   QA_SERVICE_KEY,
   QA_PASSWORD,
 } from "../tests/ecosystem-gateway.mjs";
-import { asUser, ids } from "../tests/ecosystem-db.mjs";
+import { asUser, ids, assignAccess } from "../tests/ecosystem-db.mjs";
 const app = "http://127.0.0.1:4892",
   out = process.env.E2E_OUTPUT ?? "/private/tmp/microhub-workbench-e2e";
 await mkdir(out, { recursive: true });
@@ -87,6 +87,7 @@ try {
     kind: "trial",
     modules: ["microtalento"],
   });
+  await assignAccess(gateway.db,org.workspace_id,ids.professional);
   await gateway.db.query(
     "update micro_organizations set legacy_owner_id=$1 where id=$2",
     [ids.professional, org.id],
@@ -234,8 +235,7 @@ try {
     .getByLabel("Nombre", { exact: true })
     .fill("Nuevo puesto · Coordinación QA");
   await page
-    .locator(".super-battery-test-toggle")
-    .filter({ hasText: /Ética y profesionalismo/i })
+    .locator('[data-test-id="clinical-etica_profesionalismo_v2"]')
     .locator("input")
     .check();
   await page.getByRole("button", { name: /Crear batería/ }).click();
@@ -326,6 +326,8 @@ try {
     .getByRole("button", { name: "Aceptar invitación", exact: true })
     .click();
   await team.getByText("Invitación aceptada.", { exact: true }).waitFor();
+  const newUser=(await gateway.db.query("select id from auth.users where email=$1",["new-team@example.invalid"])).rows[0];
+  await assignAccess(gateway.db,org.workspace_id,newUser.id);
   await team.getByRole("link", { name: /Continuar a MicroHub/ }).click();
   await team.goto(app+"/microtalento");
   await team.getByRole("heading", { name: /Configurar una batería/ }).waitFor();
