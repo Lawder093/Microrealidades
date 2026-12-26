@@ -72,7 +72,25 @@ export const emotionBallsProject: Project = {
   actionLabel: "Explorar proyecto",
 };
 
-export const projectsForIndex: Project[] = [...projects, microrealidadesProject, emotionBallsProject];
+export const genogramProject: Project = {
+  number: "06",
+  slug: "genograma",
+  href: "/proyectos/genograma",
+  title: "Genograma",
+  text: "Comprender nuestra historia, reconocer nuestros vínculos.",
+  description: "Herramienta abierta y gratuita para representar estructuras familiares y vínculos. Tus datos permanecen en tu navegador.",
+  color: "blue",
+  status: "Gratuito · Experimental",
+  area: "Psicología · Comunidad",
+  actionLabel: "Explorar proyecto",
+};
+
+export const projectsForIndex: Project[] = [
+  ...projects,
+  microrealidadesProject,
+  emotionBallsProject,
+  genogramProject,
+];
 
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);
