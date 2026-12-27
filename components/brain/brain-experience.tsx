@@ -485,7 +485,13 @@ export function BrainExperience() {
                 </button>
               )}
             </div>
-            <div className="atlas-renderer">
+            <div
+              className={
+                mode === "body"
+                  ? "atlas-renderer atlas-body-renderer"
+                  : "atlas-renderer"
+              }
+            >
               {mode === "body" ? (
                 <AtlasBody
                   system={bodySystem}
