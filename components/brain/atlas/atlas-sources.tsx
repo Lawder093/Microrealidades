@@ -12,12 +12,17 @@ export function AtlasSources({ ids }: { ids: string[] }) {
                 {ref.title}
               </a>
               <p>{ref.citation}</p>
+              <p className="atlas-small">
+                Revisión registrada: {ref.reviewedAt}. La referencia respalda el
+                contenido señalado, no valida la geometría o la animación
+                educativa.
+              </p>
             </li>
           ) : null;
         })}
       </ol>
       <p>
-        Revisión documental: 8 de diciembre de 2026. Pendiente de revisión
+        Fechas y bibliografía consultables en cada ficha. Pendiente de revisión
         especializada externa; las fuentes no validan por sí mismas las mallas o
         la animación.
       </p>

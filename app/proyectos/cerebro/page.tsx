@@ -3,9 +3,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata = {
-  title: "Cerebro — Atlas neurocientífico | Microrealidades",
+  title:
+    "Cerebro 2.0 — Laboratorio interactivo de neurociencias | Microrealidades",
   description:
-    "Atlas educativo de neuroanatomía, redes cerebrales, neurotransmisión y sistema nervioso. Superficies 3D y esquemas explicativos; no diagnóstico.",
+    "Exploración educativa abierta de anatomía 3D, conectividad documentada, neurotransmisión, neuronas, sinapsis y neurodesarrollo. Prototipo experimental, no diagnóstico.",
 };
 
 export default function BrainProjectPage() {

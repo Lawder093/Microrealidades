@@ -66,7 +66,7 @@ test("all atlas content, scenario steps, routes, bibliography and mesh identifie
   assert.deepEqual(validateAtlasIntegrity(), []);
   assert.ok(STRUCTURES.length >= 30);
   assert.equal(SCENARIOS.length, 13);
-  assert.equal(TRANSMITTERS.length, 7);
+  assert.equal(TRANSMITTERS.length, 8);
   assert.equal(CONDITIONS.length, 8);
 });
 test("LOD preserves independent hemisphere structure IDs, normals and compression under budget", () => {

@@ -11,8 +11,18 @@ export class BrainInteractionController {
   private resumeAt = performance.now() + 3200;
   private fitDistance = 6;
   private modelRadius = 1.35;
+  private focusWidth = 0;
+  private focusHeight = 0;
+  private focusTransition: {
+    fromPosition: THREE.Vector3;
+    toPosition: THREE.Vector3;
+    fromTarget: THREE.Vector3;
+    toTarget: THREE.Vector3;
+    progress: number;
+  } | null = null;
   private readonly homeDirection = new THREE.Vector3(2.7, 1.2, 4.7).normalize();
   private readonly start = () => {
+    this.focusTransition = null;
     this.dragging = true;
     this.resumeAt = Infinity;
     this.wake();
@@ -69,23 +79,27 @@ export class BrainInteractionController {
       1.12;
     this.controls.minDistance = this.fitDistance * 0.24;
     this.controls.maxDistance = this.fitDistance * 1.75;
+    const offset = this.camera.position.clone().sub(this.controls.target);
     const ratio = old
-      ? THREE.MathUtils.clamp(this.camera.position.length() / old, 0.24, 1.75)
+      ? THREE.MathUtils.clamp(offset.length() / old, 0.24, 1.75)
       : 1;
-    this.camera.position.normalize().multiplyScalar(this.fitDistance * ratio);
+    this.camera.position
+      .copy(this.controls.target)
+      .add(offset.normalize().multiplyScalar(this.fitDistance * ratio));
     this.camera.near = 0.05;
     this.camera.far = 60;
     this.camera.updateProjectionMatrix();
     this.wake();
   }
 
-  fit(radius: number, width: number, height: number) {
+  fit(radius: number, width: number, height: number, preserve = false) {
     this.modelRadius = Math.max(radius, 0.1);
     this.resize(width, height);
-    this.reset();
+    if (!preserve) this.reset();
   }
 
   reset() {
+    this.focusTransition = null;
     this.controls.reset();
     this.controls.target.set(0, 0, 0);
     this.camera.position
@@ -98,10 +112,66 @@ export class BrainInteractionController {
   }
 
   get needsFrame() {
-    return this.dragging || performance.now() < this.settleUntil;
+    return (
+      Boolean(this.focusTransition) ||
+      this.dragging ||
+      performance.now() < this.settleUntil
+    );
+  }
+  focus(target: THREE.Vector3, radius: number, width: number, height: number) {
+    const previousTarget =
+      this.focusTransition?.toTarget ?? this.controls.target;
+    if (
+      Math.abs(this.modelRadius - radius) < 0.00001 &&
+      this.focusWidth === width &&
+      this.focusHeight === height &&
+      previousTarget.distanceToSquared(target) < 0.000001
+    )
+      return;
+    this.focusWidth = width;
+    this.focusHeight = height;
+    const direction = this.camera.position.clone().sub(this.controls.target),
+      ratio = THREE.MathUtils.clamp(
+        direction.length() / this.fitDistance,
+        0.5,
+        1.5,
+      ),
+      halfVertical = THREE.MathUtils.degToRad(this.camera.fov / 2),
+      halfHorizontal = Math.atan(
+        (Math.tan(halfVertical) * width) / Math.max(height, 1),
+      );
+    this.modelRadius = radius;
+    this.fitDistance =
+      (radius / Math.sin(Math.min(halfVertical, halfHorizontal))) * 1.12;
+    this.controls.minDistance = this.fitDistance * 0.24;
+    this.controls.maxDistance = this.fitDistance * 1.75;
+    const toPosition = target
+      .clone()
+      .add(direction.normalize().multiplyScalar(this.fitDistance * ratio));
+    if (this.reducedMotion) {
+      this.camera.position.copy(toPosition);
+      this.controls.target.copy(target);
+    } else
+      this.focusTransition = {
+        fromPosition: this.camera.position.clone(),
+        toPosition,
+        fromTarget: this.controls.target.clone(),
+        toTarget: target.clone(),
+        progress: 0,
+      };
+    this.settleUntil = performance.now() + 650;
+    this.wake();
   }
 
   update(delta: number) {
+    if (this.focusTransition) {
+      const t = this.focusTransition;
+      t.progress = Math.min(1, t.progress + Math.min(delta, 0.05) * 2.5);
+      const eased = t.progress * t.progress * (3 - 2 * t.progress);
+      this.camera.position.lerpVectors(t.fromPosition, t.toPosition, eased);
+      this.controls.target.lerpVectors(t.fromTarget, t.toTarget, eased);
+      if (t.progress >= 1) this.focusTransition = null;
+    }
     this.controls.autoRotate =
       this.rotationEnabled &&
       !this.reducedMotion &&
@@ -117,6 +187,7 @@ export class BrainInteractionController {
     this.wake();
   }
   zoom(factor: number) {
+    this.focusTransition = null;
     this.camera.position
       .sub(this.controls.target)
       .multiplyScalar(factor)
@@ -126,6 +197,7 @@ export class BrainInteractionController {
     this.wake();
   }
   turn(horizontal: number, vertical = 0) {
+    this.focusTransition = null;
     const offset = this.camera.position.clone().sub(this.controls.target),
       spherical = new THREE.Spherical().setFromVector3(offset);
     spherical.theta += horizontal;
@@ -141,6 +213,7 @@ export class BrainInteractionController {
     this.wake();
   }
   preset(view: string) {
+    this.focusTransition = null;
     const direction =
       view === "lateral"
         ? new THREE.Vector3(1, 0, 0)

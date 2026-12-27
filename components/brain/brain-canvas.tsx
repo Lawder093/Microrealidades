@@ -8,7 +8,12 @@ import { AtlasConnections } from "./atlas/atlas-connections";
 import { AtlasMicroScene } from "./atlas/atlas-micro-scene";
 import type { BrainQuality } from "./brain-quality";
 import type { BrainAnimation } from "./brain-hologram-material";
-import type { AtlasScale, AtlasView } from "@/lib/brain-atlas/state";
+import {
+  structureBounds,
+  type AtlasScale,
+  type AtlasView,
+} from "@/lib/brain-atlas/state";
+import type { LabParameters } from "@/lib/brain-atlas/laboratory";
 export type CameraCommand = {
   type:
     | "reset"
@@ -37,12 +42,15 @@ export type AtlasCanvasProps = {
   comparison: boolean;
   scale: AtlasScale;
   synapseStep: number;
+  labClock: number;
+  labParameters: LabParameters;
   transmitterId: string;
   transmitterColor: string;
   command: CameraCommand;
   onSelect: (id: string) => void;
   onReady: () => void;
   onFailure: () => void;
+  onScale: (scale: AtlasScale) => void;
 };
 function Scene(props: AtlasCanvasProps) {
   const { camera, gl, invalidate, size, setDpr } = useThree();
@@ -61,12 +69,33 @@ function Scene(props: AtlasCanvasProps) {
     dpr: props.quality.maxDpr,
   });
   useEffect(() => {
+    invalidate();
+  }, [props.labClock, props.labParameters, props.scale, invalidate]);
+  useEffect(() => {
     transition.current = props.reducedMotion ? 1 : 0.94;
     invalidate();
   }, [props.scale, props.reducedMotion, invalidate]);
   const debug =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("brainDebug");
+  useEffect(() => {
+    if (!debug) return;
+    Object.assign(gl.domElement.dataset, {
+      brainScale: props.scale,
+      brainLabClock: String(props.labClock),
+      brainRoll: String(props.view.roll),
+      brainLabParameters: JSON.stringify(props.labParameters),
+      brainEdges: JSON.stringify(props.edges),
+    });
+  }, [
+    debug,
+    gl,
+    props.scale,
+    props.labClock,
+    props.labParameters,
+    props.view.roll,
+    props.edges,
+  ]);
   useEffect(() => {
     const c = new BrainInteractionController(
       gl.domElement,
@@ -110,12 +139,33 @@ function Scene(props: AtlasCanvasProps) {
     controller.current?.setEnabled(props.active && props.interactionEnabled);
   }, [props.active, props.interactionEnabled, props.reducedMotion]);
   useEffect(() => {
-    controller.current?.fit(
-      1.05 + props.view.separation,
-      size.width,
-      size.height,
-    );
-  }, [props.view.separation, size.width, size.height, props.reducedMotion]);
+    const bounds =
+      props.scale === "region"
+        ? structureBounds(props.selected, props.view)
+        : null;
+    const radius =
+      bounds?.radius ??
+      (!["brain", "region"].includes(props.scale)
+        ? 1.35
+        : 1.05 +
+          props.view.separation +
+          props.view.explosion +
+          Math.max(
+            0,
+            ...Object.values(props.view.offsets).map((p) => Math.hypot(...p)),
+          ));
+    const target = new THREE.Vector3(
+      ...(bounds?.center ?? [0, 0, 0]),
+    ).applyAxisAngle(new THREE.Vector3(0, 0, 1), props.view.roll);
+    controller.current?.focus(target, radius, size.width, size.height);
+  }, [
+    props.view,
+    props.scale,
+    props.selected,
+    size.width,
+    size.height,
+    props.reducedMotion,
+  ]);
   useEffect(() => {
     controller.current?.setAutoRotate(props.autoRotate);
   }, [props.autoRotate, props.reducedMotion]);
@@ -206,40 +256,52 @@ function Scene(props: AtlasCanvasProps) {
     }
   });
   return (
-    <group ref={content}>
-      {props.scale === "brain" ? (
-        <>
-          <AtlasModel
-            quality={props.quality}
-            animation={animation}
-            reducedMotion={props.reducedMotion}
-            selected={props.selected}
-            view={props.view}
-            network={props.network}
-            comparison={props.comparison}
-            onSelect={props.onSelect}
-            onReady={props.onReady}
-            onFailure={props.onFailure}
-          />
-          <AtlasConnections
-            edges={props.edges}
-            separation={props.view.separation}
-            animation={animation}
-            playing={props.playing}
-            reducedMotion={props.reducedMotion}
-          />
-        </>
-      ) : (
+    <group ref={content} rotation={[0, 0, props.view.roll]}>
+      <group visible={props.scale === "brain" || props.scale === "region"}>
+        <AtlasModel
+          interactive={props.scale === "brain" || props.scale === "region"}
+          quality={props.quality}
+          animation={animation}
+          reducedMotion={props.reducedMotion}
+          selected={props.selected}
+          view={props.view}
+          network={props.network}
+          comparison={props.comparison}
+          onSelect={props.onSelect}
+          onReady={props.onReady}
+          onFailure={props.onFailure}
+        />
+        <AtlasConnections
+          edges={props.edges}
+          view={props.view}
+          animation={animation}
+          playing={props.playing}
+          reducedMotion={props.reducedMotion}
+        />
+      </group>
+      <group visible={!["brain", "region"].includes(props.scale)}>
         <AtlasMicroScene
-          scale={props.scale}
+          scale={
+            props.scale === "network"
+              ? "network"
+              : props.scale === "synapse"
+                ? "synapse"
+                : "neuron"
+          }
           step={props.synapseStep}
+          clock={props.labClock}
+          parameters={props.labParameters}
+          active={props.active && !["brain", "region"].includes(props.scale)}
+          onInspect={() =>
+            props.onScale(props.scale === "network" ? "neuron" : "synapse")
+          }
           color={props.transmitterColor}
           transmitterId={props.transmitterId}
           animation={animation}
           playing={props.playing}
           reducedMotion={props.reducedMotion}
         />
-      )}
+      </group>
     </group>
   );
 }

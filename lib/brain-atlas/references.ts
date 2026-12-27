@@ -159,6 +159,71 @@ export const REFERENCES = [
     kind: "atlas" as const,
     reviewedAt,
   },
+  {
+    id: "chemical",
+    title: "Chemical Synapses",
+    citation:
+      "Purves D, Augustine GJ, Fitzpatrick D, et al., eds. Neuroscience. 2nd ed. Sinauer Associates; 2001. Chemical Synapses.",
+    url: "https://www.ncbi.nlm.nih.gov/books/NBK11009/",
+    kind: "textbook" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "electrical",
+    title: "Electrical Synapses",
+    citation:
+      "Purves D, Augustine GJ, Fitzpatrick D, et al., eds. Neuroscience. 2nd ed. Sinauer Associates; 2001. Electrical Synapses.",
+    url: "https://www.ncbi.nlm.nih.gov/books/NBK11164/",
+    kind: "textbook" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "oxytocin",
+    title: "Social effects of oxytocin in humans: context and person matter",
+    citation:
+      "Bartz JA, Zaki J, Bolger N, Ochsner KN. Trends Cogn Sci. 2011;15(7):301–309. DOI: 10.1016/j.tics.2011.05.002. PMID: 21696997.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/21696997/",
+    kind: "review" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "lifespan",
+    title: "Brain charts for the human lifespan",
+    citation:
+      "Bethlehem RAI et al. Nature. 2022;604:525–533. DOI: 10.1038/s41586-022-04554-y. PMID: 35388223.",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9021021/",
+    kind: "study" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "tractography",
+    title:
+      "The challenge of mapping the human connectome based on diffusion tractography",
+    citation:
+      "Maier-Hein KH et al. Nat Commun. 2017;8:1349. DOI: 10.1038/s41467-017-01285-x. PMID: 29116093.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/29116093/",
+    kind: "study" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "poverty",
+    title: "The impact of poverty on the development of brain networks",
+    citation:
+      "Lipina SJ, Posner MI. Front Hum Neurosci. 2012;6:238. DOI: 10.3389/fnhum.2012.00238. Aporte de investigación con participación institucional argentina.",
+    url: "https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2012.00238/full",
+    kind: "review" as const,
+    reviewedAt: "2026-12-26",
+  },
+  {
+    id: "allen",
+    title:
+      "An anatomically comprehensive atlas of the adult human brain transcriptome",
+    citation:
+      "Hawrylycz MJ et al. Nature. 2012;489:391–399. DOI: 10.1038/nature11405. Allen Human Brain Atlas: referencia externa; no se incorporan sus imágenes o datos a este visor.",
+    url: "https://www.nature.com/articles/nature11405",
+    kind: "atlas" as const,
+    reviewedAt: "2026-12-26",
+  },
 ].map((item) => referenceSchema.parse(item));
 export const REFERENCE_BY_ID = Object.fromEntries(
   REFERENCES.map((r) => [r.id, r]),

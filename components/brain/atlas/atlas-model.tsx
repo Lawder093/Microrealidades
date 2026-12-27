@@ -9,7 +9,11 @@ import {
   type BrainAnimationRef,
 } from "../brain-hologram-material";
 import { STRUCTURE_BY_ID, structureIds } from "@/lib/brain-atlas/structures";
-import { SLICE_NORMALS, type AtlasView } from "@/lib/brain-atlas/state";
+import {
+  SLICE_NORMALS,
+  structureOffset,
+  type AtlasView,
+} from "@/lib/brain-atlas/state";
 import { disposeAtlas } from "@/lib/brain-atlas/resources";
 import type { BrainQuality } from "../brain-quality";
 
@@ -25,6 +29,7 @@ export function AtlasModel({
   onSelect,
   onReady,
   onFailure,
+  interactive = true,
 }: {
   quality: BrainQuality;
   animation: BrainAnimationRef;
@@ -36,6 +41,7 @@ export function AtlasModel({
   onSelect: (id: string) => void;
   onReady: () => void;
   onFailure: () => void;
+  interactive?: boolean;
 }) {
   const [scene, setScene] = useState<THREE.Group | null>(null);
   const invalidate = useThree((s) => s.invalidate),
@@ -130,7 +136,10 @@ export function AtlasModel({
         ? []
         : [
             new THREE.Plane(
-              new THREE.Vector3(...SLICE_NORMALS[view.slice]),
+              new THREE.Vector3(...SLICE_NORMALS[view.slice]).applyAxisAngle(
+                new THREE.Vector3(0, 0, 1),
+                view.roll,
+              ),
               -view.sliceOffset,
             ),
           ];
@@ -172,12 +181,8 @@ export function AtlasModel({
       applyBrainHologram(material, animation.current, reducedMotion);
       const side = o.userData.hemisphere;
       o.position.copy(o.userData.originalPosition);
-      o.position.x +=
-        side === "left"
-          ? view.separation
-          : side === "right"
-            ? -view.separation
-            : 0;
+      const offset = structureOffset(id, side, view);
+      o.position.add(new THREE.Vector3(...offset));
     });
     if (new URLSearchParams(window.location.search).has("brainDebug")) {
       const surfaces: {
@@ -185,6 +190,8 @@ export function AtlasModel({
         side: string;
         visible: boolean;
         x: number;
+        y: number;
+        z: number;
         opacity: number;
         planes: { normal: number[]; constant: number }[];
       }[] = [];
@@ -196,6 +203,8 @@ export function AtlasModel({
             side: String(o.userData.hemisphere),
             visible: o.visible,
             x: o.position.x,
+            y: o.position.y,
+            z: o.position.z,
             opacity: m.opacity,
             planes: (m.clippingPlanes || []).map((p) => ({
               normal: p.normal.toArray(),
@@ -204,7 +213,10 @@ export function AtlasModel({
           });
         }
       });
-      gl.domElement.setAttribute("data-brain-surfaces", JSON.stringify(surfaces));
+      gl.domElement.setAttribute(
+        "data-brain-surfaces",
+        JSON.stringify(surfaces),
+      );
       gl.domElement.setAttribute("data-brain-selection", selected);
     }
     invalidate();
@@ -224,6 +236,7 @@ export function AtlasModel({
       object={scene}
       dispose={null}
       onPointerDown={(e: { clientX: number; clientY: number }) => {
+        if (!interactive) return;
         press.current = [e.clientX, e.clientY];
       }}
       onPointerUp={(e: {
@@ -233,6 +246,7 @@ export function AtlasModel({
         point: THREE.Vector3;
         stopPropagation: () => void;
       }) => {
+        if (!interactive) return;
         if (
           !press.current ||
           Math.hypot(

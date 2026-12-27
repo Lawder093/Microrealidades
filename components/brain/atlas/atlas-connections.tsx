@@ -4,15 +4,15 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { selectedPoint } from "@/lib/brain-atlas/state";
 import type { BrainAnimationRef } from "../brain-hologram-material";
+import type { AtlasView } from "@/lib/brain-atlas/state";
 export function AtlasConnections({
   edges,
-  separation,
+  view,
   animation,
-  playing,
   reducedMotion,
 }: {
   edges: [string, string][];
-  separation: number;
+  view: AtlasView;
   animation: BrainAnimationRef;
   playing: boolean;
   reducedMotion: boolean;
@@ -22,8 +22,8 @@ export function AtlasConnections({
     const curves: THREE.QuadraticBezierCurve3[] = [],
       points: number[] = [];
     for (const [a, b] of edges) {
-      const start = selectedPoint(a, separation),
-        end = selectedPoint(b, separation);
+      const start = selectedPoint(a, view),
+        end = selectedPoint(b, view);
       if (!start || !end) continue;
       const v1 = new THREE.Vector3(...start),
         v2 = new THREE.Vector3(...end),
@@ -54,7 +54,7 @@ export function AtlasConnections({
       }),
       matrix: new THREE.Matrix4(),
     };
-  }, [edges, separation]);
+  }, [edges, view]);
   useEffect(
     () => () => {
       resources.geometry.dispose();
@@ -67,10 +67,9 @@ export function AtlasConnections({
   useFrame(() => {
     if (!pulses.current) return;
     for (let i = 0; i < resources.curves.length; i++) {
-      const t =
-        reducedMotion || !playing
-          ? 0.5
-          : (animation.current.time.value * 0.2 + i * 0.13) % 1;
+      const t = reducedMotion
+        ? 0.5
+        : (animation.current.time.value * 0.2 + i * 0.13) % 1;
       const p = resources.curves[i].getPoint(t);
       resources.matrix.makeTranslation(p.x, p.y, p.z);
       pulses.current.setMatrixAt(i, resources.matrix);

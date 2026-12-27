@@ -66,9 +66,16 @@ async function run(browser, width, mobile, engine) {
     await page.goto(base + "/proyectos/cerebro?brainDebug=1", {
       waitUntil: "networkidle",
     });
-    await page.getByRole("heading", { name: "Cerebro.", exact: true }).waitFor();
-    assert.match(await page.title(), /Cerebro — Atlas neurocientífico/);
-    assert.equal(await page.getByText("El cerebro en movimiento.", { exact: true }).count(), 0);
+    await page
+      .getByRole("heading", { name: /^Cerebro\s*2\.0$/, exact: true })
+      .waitFor();
+    assert.match(await page.title(), /Cerebro 2.0 — Laboratorio interactivo/);
+    assert.equal(
+      await page
+        .getByText("El cerebro en movimiento.", { exact: true })
+        .count(),
+      0,
+    );
     await page.locator(".atlas-stage").scrollIntoViewIfNeeded();
     await page.waitForFunction(
       () =>
@@ -273,7 +280,10 @@ async function run(browser, width, mobile, engine) {
       fallback2d: true,
     });
     await page.goto(base + "/proyectos", { waitUntil: "networkidle" });
-    assert.match(await page.locator('a[href="/proyectos/cerebro"]').first().innerText(), /Cerebro/);
+    assert.match(
+      await page.locator('a[href="/proyectos/cerebro"]').first().innerText(),
+      /Cerebro/,
+    );
   } catch (error) {
     await page.screenshot({
       path: path.join(out, engine + "-" + width + "-failure.png"),

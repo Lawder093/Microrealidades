@@ -58,7 +58,7 @@ export const SCENARIOS = [
   ),
   scenario(
     "anger",
-    "Ira",
+    "Enojo",
     "Considerar valoración, señales corporales y posibilidades de acción.",
     ["insula", "cingulate", "pfc-orbitofrontal", "amygdala", "motor"],
     ["dynamic"],

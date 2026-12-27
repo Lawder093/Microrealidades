@@ -14,6 +14,7 @@ export function AtlasControls({
   connections,
   setConnections,
   onCommand,
+  selected,
 }: {
   view: AtlasView;
   updateView: (patch: Partial<AtlasView>) => void;
@@ -28,12 +29,17 @@ export function AtlasControls({
   connections: boolean;
   setConnections: (v: boolean) => void;
   onCommand: (cmd: CameraCommand["type"]) => void;
+  selected: string;
 }) {
+  const offsetKey =
+    selected + (view.hemisphere === "both" ? "" : ":" + view.hemisphere);
   return (
     <details className="atlas-settings">
       <summary>Controles de visualización</summary>
       <div className="atlas-settings-grid">
-        <fieldset disabled={scale !== "brain" || mode === "body"}>
+        <fieldset
+          disabled={!["brain", "region"].includes(scale) || mode === "body"}
+        >
           <legend>Superficies</legend>
           <label htmlFor="atlas-opacity">
             Opacidad · {Math.round(view.opacity * 100)} %
@@ -57,6 +63,56 @@ export function AtlasControls({
             value={view.separation}
             onChange={(e) => updateView({ separation: +e.target.value })}
           />
+          <label htmlFor="atlas-explosion">Vista explosionada</label>
+          <input
+            id="atlas-explosion"
+            type="range"
+            min={0}
+            max={0.8}
+            step={0.05}
+            value={view.explosion}
+            disabled={!is3d}
+            onChange={(e) => updateView({ explosion: Number(e.target.value) })}
+          />
+          <fieldset disabled={!is3d}>
+            <legend>
+              Separar la selección ·{" "}
+              {view.hemisphere === "both"
+                ? "ambos hemisferios"
+                : view.hemisphere === "left"
+                  ? "izquierdo"
+                  : "derecho"}
+            </legend>
+            {(["X", "Y", "Z"] as const).map((axis, i) => (
+              <label key={axis}>
+                {axis}
+                <input
+                  aria-label={"Separación individual " + axis}
+                  type="range"
+                  min={-1.2}
+                  max={1.2}
+                  step={0.05}
+                  value={view.offsets[offsetKey]?.[i] ?? 0}
+                  onChange={(e) => {
+                    const value: [number, number, number] = [
+                      ...(view.offsets[offsetKey] ?? [0, 0, 0]),
+                    ];
+                    value[i] = Number(e.target.value);
+                    updateView({
+                      offsets: { ...view.offsets, [offsetKey]: value },
+                    });
+                  }}
+                />
+              </label>
+            ))}
+            <button
+              onClick={() =>
+                updateView({ separation: 0, explosion: 0, offsets: {} })
+              }
+            >
+              Reensamblar estructuras
+            </button>
+          </fieldset>
           <label htmlFor="atlas-hemisphere">Hemisferio</label>
           <select
             id="atlas-hemisphere"
@@ -98,7 +154,9 @@ export function AtlasControls({
           <label htmlFor="atlas-slice">Plano</label>
           <select
             id="atlas-slice"
-            disabled={!is3d || scale !== "brain" || mode === "body"}
+            disabled={
+              !is3d || !["brain", "region"].includes(scale) || mode === "body"
+            }
             value={view.slice}
             onChange={(e) =>
               updateView({ slice: e.target.value as AtlasView["slice"] })
@@ -119,7 +177,7 @@ export function AtlasControls({
             disabled={
               !is3d ||
               view.slice === "none" ||
-              scale !== "brain" ||
+              !["brain", "region"].includes(scale) ||
               mode === "body"
             }
             value={view.sliceOffset}
@@ -133,6 +191,19 @@ export function AtlasControls({
         </fieldset>
         <fieldset>
           <legend>Movimiento y escala</legend>
+          <label htmlFor="atlas-roll">
+            Rotación del modelo sobre el tercer eje (Z)
+          </label>
+          <input
+            id="atlas-roll"
+            type="range"
+            min={-Math.PI}
+            max={Math.PI}
+            step="any"
+            value={view.roll}
+            disabled={!is3d || mode === "body"}
+            onChange={(e) => updateView({ roll: Number(e.target.value) })}
+          />
           <label htmlFor="atlas-scale">Escala educativa</label>
           <select
             id="atlas-scale"
@@ -141,6 +212,8 @@ export function AtlasControls({
             onChange={(e) => setScale(e.target.value as AtlasScale)}
           >
             <option value="brain">Encéfalo · superficies anatómicas</option>
+            <option value="region">Región · selección anatómica</option>
+            <option value="network">Red neuronal · esquema</option>
             <option value="neuron">Neurona · esquema</option>
             <option value="synapse">Sinapsis · esquema</option>
           </select>

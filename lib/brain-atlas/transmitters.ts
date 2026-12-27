@@ -168,6 +168,27 @@ export const TRANSMITTERS: AtlasTransmitter[] = [
     routes: [],
     reviewedAt,
   },
+  {
+    id: "oxytocin",
+    name: "Oxitocina",
+    color: "#DD316D",
+    mechanism:
+      "Neuropéptido con funciones neuromoduladoras centrales y hormonales periféricas. La liberación no se limita a una sinapsis convencional.",
+    receptors:
+      "OXTR, receptor acoplado a proteínas G. Los efectos dependen de la célula, el circuito y el contexto.",
+    clearance:
+      "Difusión y degradación extracelular; no se representa un transportador de recaptación de oxitocina.",
+    projections:
+      "Poblaciones hipotalámicas y liberación central/periférica. Los núcleos precisos y las terminales no están segmentados: se resaltan regiones para explorar, no un tracto reconstruido.",
+    functions:
+      "Participa en procesos reproductivos y en la modulación de procesos sociales, con variabilidad entre situaciones y personas.",
+    limits:
+      "No es una cantidad de amor, confianza o apego. La revisión de efectos sociales en humanos muestra heterogeneidad y límites de generalización; no permite inferir experiencias individuales.",
+    references: ["peptides", "oxytocin", "attachment"],
+    network: ["hypothalamus", "pituitary", "amygdala", "prefrontal"],
+    routes: [],
+    reviewedAt: "2026-12-26",
+  },
 ].map((t) => transmitterSchema.parse(t));
 export const TRANSMITTER_BY_ID = Object.fromEntries(
   TRANSMITTERS.map((t) => [t.id, t]),

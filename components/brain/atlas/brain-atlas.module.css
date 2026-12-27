@@ -725,3 +725,318 @@
 .root :global(.atlas-interaction button) {
   font-size: 14px;
 }
+
+@font-face {
+  font-family: AtlasDubai;
+  src: url("/fonts/dubai/Dubai-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: AtlasDubai;
+  src: url("/fonts/dubai/Dubai-Medium.ttf") format("truetype");
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: AtlasDubai;
+  src: url("/fonts/dubai/Dubai-Bold.ttf") format("truetype");
+  font-weight: 700 900;
+  font-display: swap;
+}
+.root {
+  --atlas-paper: var(--paper, #f1efe8);
+  font-family: AtlasDubai, Arial, sans-serif;
+  padding-top: 28px;
+}
+.root :global(.atlas-header) {
+  margin-bottom: 22px;
+  gap: 25px;
+}
+.root :global(.atlas-header h1) {
+  font-size: clamp(45px, 5.5vw, 75px);
+  margin: 10px 0 14px;
+  font-weight: 700;
+}
+.root :global(.atlas-header p) {
+  font-size: 17px;
+  max-width: 610px;
+}
+.root :global(.atlas-header-note) {
+  font-size: 14px;
+  max-width: 300px;
+}
+.root :global(.atlas-scale-tabs) {
+  flex-wrap: wrap;
+}
+.root :global(.atlas-scale-context) {
+  font-size: 13px;
+  color: var(--atlas-muted);
+  padding: 10px 0;
+  margin: 0;
+}
+.root :global(.atlas-connectivity),
+.root :global(.atlas-context-case),
+.root :global(.atlas-laboratory) {
+  border-top: 1px solid var(--atlas-line);
+  padding: 18px 0;
+  margin-top: 14px;
+}
+.root :global(.atlas-connectivity > label) {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.root :global(.atlas-connectivity select),
+.root :global(.atlas-laboratory select) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #ffffff50;
+  background: #181b21;
+  color: var(--atlas-paper);
+  padding: 8px 10px;
+  font: inherit;
+  border-radius: 4px;
+}
+.root :global(.atlas-connectivity details > div) {
+  border-top: 1px solid var(--atlas-line);
+  padding-top: 12px;
+  margin-top: 18px;
+}
+.root :global(.atlas-connectivity details) {
+  max-height: 370px;
+  overflow: auto;
+}
+.root :global(.atlas-connectivity details > div > h3) {
+  font-size: 17px;
+  margin: 5px 0;
+}
+.root :global(.atlas-context-case h3),
+.root :global(.atlas-laboratory h2) {
+  font-size: 24px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  font-weight: 500;
+}
+.root :global(.atlas-context-case p),
+.root :global(.atlas-laboratory p) {
+  font-size: 15px;
+}
+.root :global(.atlas-context-case) {
+  border-left: 3px solid var(--yellow);
+  padding-left: 18px;
+}
+.root :global(.atlas-lab-vessels) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.root :global(.atlas-lab-vessels figure) {
+  margin: 10px 0 15px;
+  text-align: center;
+}
+.root :global(.atlas-lab-vessels svg) {
+  height: 110px;
+  width: 90px;
+  max-width: 100%;
+}
+.root :global(.atlas-lab-vessels figcaption) {
+  font-size: 13px;
+  color: var(--atlas-paper);
+}
+.root :global(.atlas-lab-inputs) {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 18px;
+  align-items: start;
+  padding: 18px 0;
+}
+.root :global(.atlas-lab-inputs label) {
+  display: block;
+  font-size: 14px;
+  margin: 8px 0 15px;
+}
+.root :global(.atlas-lab-inputs input[type="range"]),
+.root :global(.atlas-development input[type="range"]) {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--blue);
+  margin: 9px 0;
+}
+.root :global(.atlas-lab-inputs fieldset) {
+  border: 1px solid var(--atlas-line);
+  padding: 12px;
+  min-width: 0;
+}
+.root :global(.atlas-lab-inputs fieldset:disabled) {
+  opacity: 0.5;
+}
+.root :global(.atlas-lab-inputs legend) {
+  padding: 0 6px;
+  font-size: 13px;
+}
+.root :global(.atlas-lab-playback),
+.root :global(.atlas-phase-buttons) {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.root :global(.atlas-lab-playback button),
+.root :global(.atlas-phase-buttons button) {
+  min-height: 44px;
+  border: 1px solid #ffffff50;
+  color: var(--atlas-paper);
+  background: transparent;
+  border-radius: 4px;
+  padding: 8px 11px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.root :global(.atlas-lab-playback button:first-child) {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fafafa;
+}
+.root :global(.atlas-lab-playback label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.root :global(.atlas-lab-playback select) {
+  width: auto;
+}
+.root :global(.atlas-laboratory details) {
+  border-top: 1px solid var(--atlas-line);
+  margin: 12px 0;
+  padding: 8px 0;
+}
+.root :global(.atlas-laboratory summary) {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 9px 0;
+  font-size: 15px;
+}
+.root :global(.atlas-phase) {
+  padding: 12px 0;
+  margin: 9px 0;
+  border-bottom: 1px solid var(--atlas-line);
+}
+.root :global(.atlas-phase-buttons button) {
+  text-align: left;
+}
+.root :global(.atlas-phase-buttons button[aria-pressed="true"]) {
+  border-color: var(--yellow);
+  box-shadow: inset 0 -2px var(--yellow);
+}
+.root :global(.atlas-development h2) {
+  font-size: 29px;
+  line-height: 1.2;
+}
+.root :global(.atlas-development h3) {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.root :global(.atlas-development-phases) {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0;
+}
+.root :global(.atlas-development-phases button) {
+  min-height: 44px;
+  border: 1px solid #ffffff50;
+  background: transparent;
+  color: var(--atlas-paper);
+  font: inherit;
+  border-radius: 4px;
+  text-align: left;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.root :global(.atlas-development-phases button[aria-pressed="true"]) {
+  border-left: 4px solid var(--yellow);
+}
+.root :global(.atlas-question) {
+  border-left: 3px solid var(--pink);
+  padding-left: 14px;
+}
+.root :global(.atlas-method) {
+  margin-top: 25px;
+  padding-top: 25px;
+}
+.root :global(.atlas-method h2) {
+  font-size: 32px;
+  line-height: 1.15;
+}
+@media (max-width: 760px) {
+  .root :global(.atlas-header) {
+    display: block;
+  }
+  .root :global(.atlas-header h1) {
+    font-size: 51px;
+  }
+  .root :global(.atlas-header-note) {
+    margin-top: 15px;
+    max-width: none;
+  }
+  .root :global(.atlas-header p) {
+    font-size: 16px;
+  }
+  .root :global(.atlas-lab-inputs) {
+    grid-template-columns: 1fr;
+  }
+  .root :global(.atlas-lab-vessels svg) {
+    height: 92px;
+  }
+  .root :global(.atlas-scale-tabs button) {
+    min-height: 44px;
+  }
+  .root :global(.atlas-lab-playback button) {
+    flex: 1 1 42%;
+  }
+}
+.root :global(.atlas-renderer svg text) {
+  font-family: AtlasDubai, Arial, sans-serif;
+}
+.root :global(.atlas-micro-mini) {
+  position: absolute;
+  bottom: 65px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  background: #101114ed;
+  padding: 9px;
+  border: 1px solid var(--atlas-line);
+  z-index: 4;
+}
+.root :global(.atlas-micro-mini button) {
+  min-height: 44px;
+  border: 1px solid #ffffff60;
+  color: var(--atlas-paper);
+  background: transparent;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: 13px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.root :global(.atlas-micro-mini button:first-child) {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--white);
+}
+.root :global(.atlas-micro-mini span) {
+  font-size: 12px;
+  color: var(--atlas-muted);
+}
+.root :global(.atlas-micro-mini button:disabled) {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
