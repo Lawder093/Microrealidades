@@ -1,10 +1,10 @@
 import { LIMITS, type Genogram } from "./model";
-export type History = {
-  past: Genogram[];
-  present: Genogram;
-  future: Genogram[];
+export type History<T = Genogram> = {
+  past: T[];
+  present: T;
+  future: T[];
 };
-function trim(items: Genogram[], front = false) {
+function trim<T>(items: T[], front = false) {
   const out = front
     ? items.slice(0, LIMITS.historySteps)
     : items.slice(-LIMITS.historySteps);
@@ -14,11 +14,11 @@ function trim(items: Genogram[], front = false) {
   }
   return out;
 }
-export function commitHistory(h: History, next: Genogram): History {
+export function commitHistory<T>(h: History<T>, next: T): History<T> {
   if (JSON.stringify(h.present) === JSON.stringify(next)) return h;
   return { past: trim([...h.past, h.present]), present: next, future: [] };
 }
-export const undoHistory = (h: History): History =>
+export const undoHistory = <T>(h: History<T>): History<T> =>
   h.past.length
     ? {
         past: h.past.slice(0, -1),
@@ -26,7 +26,7 @@ export const undoHistory = (h: History): History =>
         future: trim([h.present, ...h.future], true),
       }
     : h;
-export const redoHistory = (h: History): History =>
+export const redoHistory = <T>(h: History<T>): History<T> =>
   h.future.length
     ? {
         past: trim([...h.past, h.present]),

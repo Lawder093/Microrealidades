@@ -200,8 +200,20 @@ test("Genograma: organización por generaciones sin alterar datos, relaciones ni
       );
   assert.deepEqual(sorted.relations, g.relations);
   assert.deepEqual(
-    sorted.people.map(({ x, y, generation, ...p }) => p),
-    g.people.map(({ x, y, generation, ...p }) => p),
+    sorted.people.map((p) =>
+      Object.fromEntries(
+        Object.entries(p).filter(
+          ([key]) => !["x", "y", "generation"].includes(key),
+        ),
+      ),
+    ),
+    g.people.map((p) =>
+      Object.fromEntries(
+        Object.entries(p).filter(
+          ([key]) => !["x", "y", "generation"].includes(key),
+        ),
+      ),
+    ),
   );
   let large = model.newGenogram();
   for (let i = 0; i < 150; i++) large = ops.addPerson(large, model.newPerson());
@@ -232,9 +244,18 @@ test("Genograma: siete relaciones afectivas distinguibles sin depender del color
     );
   }
   assert.equal(paths.size, 7);
-  const vertical = drawing.patternedLine([{ x: 0, y: 0 }, { x: 0, y: 140 }], "close");
+  const vertical = drawing.patternedLine(
+    [
+      { x: 0, y: 0 },
+      { x: 0, y: 140 },
+    ],
+    "close",
+  );
   assert.notEqual(vertical[0].attrs.d, vertical[1].attrs.d);
-  assert.notEqual(vertical[0].attrs.d.split(" ")[0], vertical[1].attrs.d.split(" ")[0]);
+  assert.notEqual(
+    vertical[0].attrs.d.split(" ")[0],
+    vertical[1].attrs.d.split(" ")[0],
+  );
 });
 test("Genograma: encuadre para diagramas extremos y zoom anclado al puntero", () => {
   let g = model.newGenogram();

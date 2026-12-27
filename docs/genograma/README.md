@@ -18,6 +18,8 @@ Guardar JSON editable conserva personas, relaciones, notas y acontecimientos; Im
 
 SVG conserva vectores. PNG y PDF se generan íntegramente en el navegador; el PDF contiene una imagen del conjunto completo en una página A3. Todas las exportaciones visuales incluyen leyenda; los vínculos afectivos y el anexo de observaciones/contexto son configurables. Las notas están excluidas inicialmente de la imagen. Una exportación visual no reemplaza el JSON editable. La aplicación confirma el inicio de la descarga, no que el usuario haya conservado físicamente el archivo.
 
+La interfaz y el lienzo usan Dubai local. Los SVG autónomos y las imágenes derivadas utilizan Arial/sans-serif para no solicitar fuentes externas durante la exportación; su apariencia tipográfica puede variar entre equipos.
+
 Límites: 150 personas, 400 relaciones y 2 MB por JSON; coordenadas y campos acotados. PNG/PDF: máximo 4096 píxeles por lado y aproximadamente 8 megapíxeles. Diagramas extensos pueden resultar pequeños en PDF: utilizar SVG para ampliación. El trazado ortogonal no resuelve automáticamente todas las intersecciones; las posiciones son editables. No existen colaboración, sincronización, almacenamiento remoto ni autenticación del archivo exportado.
 
 ## Arquitectura y archivos

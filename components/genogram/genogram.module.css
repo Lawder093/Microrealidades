@@ -803,3 +803,6 @@
     scroll-behavior: auto !important;
   }
 }
+.project svg text {
+  font-family: GenogramDubai, Arial, sans-serif;
+}

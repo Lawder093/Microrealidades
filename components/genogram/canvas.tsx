@@ -29,6 +29,7 @@ import {
   relationDrawing,
   adoptionDrawing,
   generationDrawing,
+  type Primitive,
 } from "@/lib/genogram/drawing";
 import { Drawing } from "./drawing";
 import styles from "./genogram.module.css";
@@ -36,6 +37,22 @@ export type CanvasApi = {
   fit: () => void;
   zoom: (factor: number) => void;
   center: () => Point;
+};
+export type CanvasPresentation = {
+  label: string;
+  helpId: string;
+  emptyText: string;
+  showGenerations: boolean;
+  person: (person: Person) => Primitive[];
+  relation: (
+    relation: Genogram["relations"][number],
+    graph: Genogram,
+  ) => Primitive[];
+  personLabel: (person: Person) => string;
+  relationLabel: (
+    relation: Genogram["relations"][number],
+    graph: Genogram,
+  ) => string;
 };
 type Props = {
   graph: Genogram;
@@ -47,6 +64,7 @@ type Props = {
   onMove: (id: string, p: Point) => void;
   onAdd: (symbol: Person["symbol"], p: Point) => void;
   onDelete: (s: NonNullable<Selection>) => void;
+  presentation?: CanvasPresentation;
 };
 export const GenogramCanvas = forwardRef<CanvasApi, Props>(
   function GenogramCanvas(
@@ -60,6 +78,7 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
       onMove,
       onAdd,
       onDelete,
+      presentation,
     },
     ref,
   ) {
@@ -300,8 +319,8 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
           viewBox={`0 0 ${size.width} ${size.height}`}
           role="group"
           tabIndex={0}
-          aria-label="Lienzo del genograma"
-          aria-describedby="genogram-canvas-help"
+          aria-label={presentation?.label ?? "Lienzo del genograma"}
+          aria-describedby={presentation?.helpId ?? "genogram-canvas-help"}
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={up}
@@ -364,7 +383,13 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
           <rect width="100%" height="100%" fill="#F1EFE8" />
           <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
             <g aria-hidden="true">
-              <Drawing items={generationDrawing(display)} />
+              <Drawing
+                items={
+                  presentation && !presentation.showGenerations
+                    ? []
+                    : generationDrawing(display)
+                }
+              />
             </g>
             {display.relations
               .filter((r) => advanced || r.kind !== "emotional")
@@ -374,7 +399,10 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
                   data-relation={r.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={relationName(r, display)}
+                  aria-label={
+                    presentation?.relationLabel(r, display) ??
+                    relationName(r, display)
+                  }
                   aria-pressed={
                     selection?.kind === "relation" && selection.id === r.id
                   }
@@ -400,7 +428,12 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
                     }
                     strokeWidth={18}
                   />
-                  <Drawing items={relationDrawing(r, display)} />
+                  <Drawing
+                    items={
+                      presentation?.relation(r, display) ??
+                      relationDrawing(r, display)
+                    }
+                  />
                 </g>
               ))}
             {display.people.map((p) => {
@@ -414,8 +447,9 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
                   role="button"
                   tabIndex={0}
                   aria-label={
+                    presentation?.personLabel(p) ??
                     personName(p) +
-                    (p.reference ? ", persona de referencia" : "")
+                      (p.reference ? ", persona de referencia" : "")
                   }
                   aria-pressed={selected}
                   onKeyDown={(e) => {
@@ -479,7 +513,9 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
                     strokeWidth={2}
                     strokeDasharray={selected ? "6 4" : undefined}
                   />
-                  <Drawing items={personDrawing(p)} />
+                  <Drawing
+                    items={presentation?.person(p) ?? personDrawing(p)}
+                  />
                 </g>
               );
             })}
@@ -496,7 +532,8 @@ export const GenogramCanvas = forwardRef<CanvasApi, Props>(
               fontFamily="Arial, sans-serif"
               fontSize={16}
             >
-              Añade una persona o arrastra un símbolo aquí.
+              {presentation?.emptyText ??
+                "Añade una persona o arrastra un símbolo aquí."}
             </text>
           )}
         </svg>

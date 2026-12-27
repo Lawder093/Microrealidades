@@ -101,7 +101,12 @@ export async function exportGenogram(
   format: "png" | "pdf" | "svg",
   options: ExportOptions,
 ): Promise<Blob> {
-  const scene = exportScene(g, options);
+  return exportSceneBlob(exportScene(g, options), format);
+}
+export async function exportSceneBlob(
+  scene: Scene,
+  format: "png" | "pdf" | "svg",
+): Promise<Blob> {
   if (format === "svg")
     return new Blob([sceneSvg(scene)], { type: "image/svg+xml;charset=utf-8" });
   const data = await raster(
@@ -116,11 +121,15 @@ export async function exportGenogram(
   );
   return new Blob([bytes as BlobPart], { type: "application/pdf" });
 }
-export function downloadBlob(blob: Blob, extension: string) {
+export function downloadBlob(
+  blob: Blob,
+  extension: string,
+  name = "Microrealidades-Genograma",
+) {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
-  a.download = "Microrealidades-Genograma." + extension;
+  a.download = name + "." + extension;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 20000);
 }

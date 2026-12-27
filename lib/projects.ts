@@ -85,11 +85,25 @@ export const genogramProject: Project = {
   actionLabel: "Explorar proyecto",
 };
 
+export const cartographyProject: Project = {
+  number: "07",
+  slug: "cartografia-de-microrealidades",
+  href: "/proyectos/cartografia-de-microrealidades",
+  title: "Cartografía de Microrealidades",
+  text: "Explora relaciones, recursos y condiciones de la vida cotidiana desde una perspectiva situada.",
+  description: "Herramienta gratuita de exploración psicosocial, con mapas y versiones locales. No es una evaluación psicológica.",
+  color: "blue",
+  status: "Prototipo experimental v0.1",
+  area: "Psicología · Territorio · Comunidad",
+  actionLabel: "Explorar proyecto",
+};
+
 export const projectsForIndex: Project[] = [
   ...projects,
   microrealidadesProject,
   emotionBallsProject,
   genogramProject,
+  cartographyProject,
 ];
 
 export function getProject(slug: string) {
