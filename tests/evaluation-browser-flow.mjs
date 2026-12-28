@@ -6,13 +6,14 @@ const { CATALOGO } = load("lib/evaluacion/motor.ts");
 const { CLAVES_RESPUESTAS } = load("lib/evaluacion/claves-respuesta.ts");
 export const fullTestOrder = ["liderazgo_coordinacion_v1", "personalidad_trabajo", "etica_profesionalismo", "relacion_terapeutica", "conocimientos_autismo", "habilidades_conocimientos", "dieciseis_factores", "cleaver_disc"];
 
-export async function applyFullTestBattery(page, link, { name, check = () => {}, screenshot, order = fullTestOrder } = {}) {
+export async function applyFullTestBattery(page, link, { name, check = () => {}, screenshot, order = fullTestOrder, loseAckAfterCommit = false } = {}) {
   const url = new URL(link), code = url.pathname.split("/")[2], token = url.pathname.split("/acceso/")[1];
   assert.ok(token, "El enlace de QA debe usar la ruta privada");
   const bare = `${url.origin}/evaluacion/${code}`;
   const legacy = `${bare}?t=${token}`;
   const answers = {};
   page.setDefaultTimeout(30000);
+  page.on("dialog", dialog => dialog.accept());
   await page.goto(bare);
   await page.getByRole("alert").filter({ hasText: /no recibió el acceso privado/ }).waitFor();
   assert.equal(await page.getByRole("button", { name: /Comenzar evaluación/ }).isEnabled(), false);
@@ -64,13 +65,13 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
     if(section===0)await page.evaluate(()=>{window.__qaProgressFetch=window.fetch;window.fetch=function(input,init){if(init?.body&&JSON.parse(init.body).action==="progress")return Promise.reject(new TypeError("QA avance sin conexión"));return window.__qaProgressFetch.call(this,input,init);};});
     await questions.first().locator("label").nth(indices[0]).click();
     if (section === 0) {
-      await page.getByText("No se pudo respaldar el último avance. Conserva esta pestaña abierta y revisa tu conexión.",{exact:true}).waitFor();
+      await page.getByText("No se pudo respaldar el último avance. Conserva esta pestaña abierta y usa Guardar avance ahora al recuperar conexión.",{exact:true}).waitFor();
       assert.equal(await page.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}),true);
       await page.evaluate(()=>{window.fetch=window.__qaProgressFetch;});
       check("fallo de autoguardado visible y cierre de avance sin respaldo advertido");
       for (let i = 1; i < 5; i++) await questions.nth(i).locator("label").nth(indices[i]).click();
-      await page.getByText("Avance respaldado en el servidor · 5 respuestas.",{exact:true}).waitFor();
-      assert.equal(await page.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}),false);
+      await page.getByText("Avance respaldado en el servidor · 5 respuestas. La entrega final sigue pendiente.",{exact:true}).waitFor();
+      assert.equal(await page.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;}),true);
       await page.evaluate(code=>sessionStorage.removeItem(`microrealidades:super-bateria:draft:${code}`),code);
       await page.reload(); await enter();
       check("avance de cinco respuestas recuperado del servidor sin borrador local");
@@ -87,23 +88,25 @@ export async function applyFullTestBattery(page, link, { name, check = () => {},
     check(`${bank.id}: ${bank.items.length} respuestas`);
     if (section === 0 && screenshot) { await page.locator(".super-battery-quiz-head").scrollIntoViewIfNeeded(); await page.screenshot({ path: screenshot }); }
     if (section < order.length - 1) {
-      await page.getByRole("button", { name: /Terminar prueba y descansar/ }).click();
-      await page.getByRole("heading", { name: /Toma un descanso/ }).waitFor();
+      await page.getByRole("button", { name: /Guardar prueba y continuar/ }).click();
+      await page.getByRole("heading", { name: /La batería continúa/ }).waitFor();
       await page.getByRole("button", { name: /Continuar/ }).click();
     }
   }
   assert.equal(Object.keys(answers).length, 234);
   let failed = false;
   const failOnce = async (route) => {
-    if (route.request().postDataJSON().action === "complete" && !failed) { failed = true; return route.abort("failed"); }
+    if (route.request().postDataJSON().action === "complete" && !failed) { failed = true; if (loseAckAfterCommit) { const received = await route.fetch(); assert.equal(received.status(),200); } return route.abort("failed"); }
     return route.continue();
   };
   await page.route("**/api/evaluaciones/sesion", failOnce);
   await page.getByRole("button", { name: /Enviar batería/ }).click();
+  await page.getByRole("heading",{name:/Revisa y envía/}).waitFor();
+  await page.getByRole("button",{name:"Confirmar y enviar batería",exact:true}).click();
   await page.getByText(/No pudimos confirmar el envío/).waitFor();
-  assert.equal(await page.locator(".super-battery-dimension input:checked").count(), 24);
+  await page.getByText(/Respondiste 234\/234 reactivos/).waitFor();
   await page.unroute("**/api/evaluaciones/sesion", failOnce);
-  await page.getByRole("button", { name: /Enviar batería/ }).click();
+  await page.getByRole("button",{name:"Confirmar y enviar batería",exact:true}).click();
   await page.getByRole("heading", { name: /Gracias por\s*participar/ }).waitFor();
   check("234 respuestas, siete pausas, recarga y reintento de envío completados");
   return { code, answers };

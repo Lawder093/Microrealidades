@@ -14,10 +14,14 @@ import { TalentContactSheet } from "@/components/talent-contact-sheet";
 import { EvaluationPdfPreview } from "@/components/evaluation-pdf-preview";
 import { candidateEvaluationLink } from "@/lib/evaluation-links";
 import { candidateAccessFromLocation, candidatePrivatePathFromInput } from "@/lib/candidate-access";
+import { candidateProgress, restoreCandidateDraft, isCandidateReceipt } from "@/lib/candidate-progress";
+import { TalentApplicationProgress } from "@/components/talent-application-progress";
+import { TalentApplicationChecklist } from "@/components/talent-application-checklist";
+import continuity from "./talent-continuity.module.css";
 
 export type RecruiterView = "all" | "configure" | "batteries" | "sessions" | "results";
 type SuperBatteryMode = "recruiter" | "candidate";
-type CandidateStage = "access" | "quiz" | "break" | "thanks";
+type CandidateStage = "access" | "quiz" | "break" | "review" | "thanks";
 type DashboardResult = { globalScore?: number | null; dimensions?: Array<{ dimension: string; score: number | null; answered: number; total: number }>; timedOut?: boolean; clinicalResult?: { resultadosPorPrueba?: Array<{ pruebaId: string; porcentaje?: number; banda?: string; interpretacion?: string; interpretacionTecnica?: string }> } };
 type DashboardSession = { id: string; read_only?: boolean; codigo: string; access_token?: string | null; bateria_id: string; motivo_bloqueo?: string; iniciado_en?: string | null; candidato_nombre?: string; candidato_empresa?: string; estado: string; resultados?: DashboardResult; created_at: string; finalizado_en?: string; baterias?: { nombre?: string; clasificacion_puesto?: string; pruebas?: BatteryAssignment[] } | null };
 type DashboardBattery = { id: string; read_only?: boolean; nombre: string; clasificacion_puesto: string; tiempo_total_min: number; activa: boolean; pruebas?: BatteryAssignment[] };
@@ -73,6 +77,8 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const [candidateBatteryName, setCandidateBatteryName] = useState(defaultBattery.name);
   const [candidateError, setCandidateError] = useState("");
   const [saveStatus,setSaveStatus]=useState("");
+  const [saveBusy,setSaveBusy]=useState(false);
+  const saveJobs=useRef(0);
   const draftRevision=useRef(0),saveQueue=useRef(Promise.resolve()),lastServerSnapshot=useRef(""),submissionConfirmed=useRef(false);
   const [accessCheck, setAccessCheck] = useState<{ code: string; token: string; status: "checking" | "ready" | "error"; message: string } | null>(null);
   const [accessCheckAttempt, setAccessCheckAttempt] = useState(0);
@@ -156,6 +162,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   const answered = candidateItems.filter((item) => candidateResponses[item.id] !== undefined).length;
   const currentTestAnswered = currentTestItems.filter((item) => candidateResponses[item.id] !== undefined).length;
   const progress = candidateItems.length ? Math.round((answered / candidateItems.length) * 100) : 0;
+  const journey = candidateProgress(candidateItems, candidateResponses);
 
   const loadDashboard = useCallback(async () => {
     if (!hasSupabase || !recruiterToken) return;
@@ -179,13 +186,13 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
   }, [authFetch, recruiterToken]);
 
   useEffect(() => {
-    if (candidateStage !== "quiz" && candidateStage !== "break") return undefined;
+    if (candidateStage !== "quiz" && candidateStage !== "break" && candidateStage !== "review") return undefined;
     const timer = window.setInterval(() => setSecondsLeft((current) => Math.max(0, current - 1)), 1000);
     return () => window.clearInterval(timer);
   }, [candidateStage]);
 
   useEffect(() => {
-    if ((candidateStage !== "quiz" && candidateStage !== "break") || !candidateCode) return undefined;
+    if ((candidateStage !== "quiz" && candidateStage !== "break" && candidateStage !== "review") || !candidateCode) return undefined;
     try {
       window.sessionStorage.setItem(`microrealidades:super-bateria:draft:${candidateCode}`, JSON.stringify(candidateResponses));
     } catch {
@@ -194,27 +201,46 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     return undefined;
   }, [candidateCode, candidateResponses, candidateStage]);
 
-  useEffect(()=>{
-    if(!hasSupabase||(candidateStage!=="quiz"&&candidateStage!=="break")||!Object.keys(candidateResponses).length)return;
-    const warn=(event:BeforeUnloadEvent)=>{if(!submissionConfirmed.current&&JSON.stringify(candidateResponses)!==lastServerSnapshot.current){event.preventDefault();event.returnValue="";}};
-    window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn);
-  },[candidateResponses,candidateStage]);
+  const saveCandidateProgress = useCallback((): Promise<boolean> => {
+    if (!hasSupabase || !candidateSessionId) return Promise.resolve(true);
+    const snapshot = { ...candidateResponses }, serialized = JSON.stringify(snapshot);
+    saveJobs.current++; setSaveBusy(true);
+    const task = saveQueue.current.catch(() => {}).then(async () => {
+      if (submissionConfirmed.current) return true;
+      try {
+        if (serialized !== lastServerSnapshot.current) {
+          setSaveStatus("Guardando avance…");
+          const response = await fetch("/api/evaluaciones/sesion", { method:"POST", keepalive:true, headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"progress",...currentCandidateAccess(),sessionId:candidateSessionId,responses:snapshot,draftRevision:draftRevision.current}) });
+          const data = await response.json();
+          if (!response.ok || !Number.isInteger(data.draftRevision)) throw Error(data.error || "No se pudo guardar el avance.");
+          draftRevision.current = data.draftRevision; lastServerSnapshot.current = serialized;
+        }
+        setSaveStatus(`Avance respaldado en el servidor · ${Object.keys(snapshot).length} respuestas. La entrega final sigue pendiente.`);
+        return true;
+      } catch {
+        setSaveStatus("No se pudo respaldar el último avance. Conserva esta pestaña abierta y usa Guardar avance ahora al recuperar conexión.");
+        return false;
+      }
+    }).finally(() => { saveJobs.current--; if (!saveJobs.current) setSaveBusy(false); });
+    saveQueue.current = task.then(() => {});
+    return task;
+  }, [candidateResponses,candidateSessionId,currentCandidateAccess]);
 
-  useEffect(()=>{
-    if(!hasSupabase||!candidateSessionId||(candidateStage!=="quiz"&&candidateStage!=="break")||!Object.keys(candidateResponses).length)return;
-    const timer=window.setTimeout(()=>{
-      const snapshot={...candidateResponses};
-      saveQueue.current=saveQueue.current.catch(()=>{}).then(async()=>{
-        setSaveStatus("Guardando avance…");
-        try{
-          const response=await fetch("/api/evaluaciones/sesion",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"progress",...currentCandidateAccess(),sessionId:candidateSessionId,responses:snapshot,draftRevision:draftRevision.current})});
-          const data=await response.json();if(!response.ok)throw new Error(data.error||"No se pudo respaldar el avance.");
-          draftRevision.current=data.draftRevision;lastServerSnapshot.current=JSON.stringify(snapshot);setSaveStatus(`Avance respaldado en el servidor · ${Object.keys(snapshot).length} respuestas.`);
-        }catch{setSaveStatus("No se pudo respaldar el último avance. Conserva esta pestaña abierta y revisa tu conexión.");}
-      });
-    },800);
-    return()=>window.clearTimeout(timer);
-  },[candidateResponses,candidateSessionId,candidateStage,currentCandidateAccess]);
+  useEffect(() => {
+    if (!hasSupabase || !candidateSessionId || !["quiz","break","review"].includes(candidateStage)) return;
+    const warn = (event:BeforeUnloadEvent) => { if (!submissionConfirmed.current) { event.preventDefault(); event.returnValue=""; } };
+    window.addEventListener("beforeunload",warn);
+    return () => window.removeEventListener("beforeunload",warn);
+  }, [candidateSessionId,candidateStage]);
+
+  useEffect(() => {
+    if (!hasSupabase || isSubmitting || !candidateSessionId || !["quiz","break","review"].includes(candidateStage) || !Object.keys(candidateResponses).length) return;
+    const timer = setTimeout(() => { void saveCandidateProgress(); },800);
+    const flush = () => { if (!submissionConfirmed.current) void saveCandidateProgress(); };
+    const hidden = () => { if (document.hidden) flush(); };
+    window.addEventListener("online",flush); window.addEventListener("pagehide",flush); document.addEventListener("visibilitychange",hidden);
+    return () => { clearTimeout(timer); window.removeEventListener("online",flush); window.removeEventListener("pagehide",flush); document.removeEventListener("visibilitychange",hidden); };
+  }, [candidateResponses,candidateSessionId,candidateStage,isSubmitting,saveCandidateProgress]);
 
   useEffect(() => {
     if (candidateStage !== "quiz" || !hasSupabase || !candidateSessionId) return undefined;
@@ -416,7 +442,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
           return;
         }
         draftRevision.current=data.draftRevision??0;lastServerSnapshot.current=JSON.stringify(data.draftResponses??{});submissionConfirmed.current=false;
-        draftResponses={...(data.draftResponses??{}),...draftResponses};
+        draftResponses={...draftResponses,...(data.draftResponses??{})};
         setCandidateSessionId(data.sessionId);
         const assignedTests = data.battery?.pruebas?.map(assignmentTestId).filter(Boolean) ?? [];
         activeTestIds = assignedTests.length ? assignedTests : activeTestIds;
@@ -444,8 +470,9 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
       const value = normalizedDraft[item.id];
       if (value !== undefined && (item.type === "likert" ? typeof value !== "number" || value < 1 || value > 5 : !item.options?.some(option => option.value === value))) delete normalizedDraft[item.id];
     }
-    setCandidateResponses(normalizedDraft);
-    const firstUnansweredTest = activeTestIds.findIndex((testId) => activeItems.filter(item => `clinical-${item.sourceTestId}` === testId).some((item) => normalizedDraft[item.id] === undefined));
+    const restoredDraft = restoreCandidateDraft(activeItems,normalizedDraft,{});
+    setCandidateResponses(restoredDraft);
+    const firstUnansweredTest = activeTestIds.findIndex((testId) => activeItems.filter(item => `clinical-${item.sourceTestId}` === testId).some((item) => restoredDraft[item.id] === undefined));
     const initialTestIndex = firstUnansweredTest === -1 ? Math.max(0, activeTestIds.length - 1) : firstUnansweredTest;
     setCandidateTestIndex(initialTestIndex);
     testDurationsRef.current = {};
@@ -454,19 +481,21 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     setCandidateStage("quiz");
   }
 
-  function finishCurrentTest() {
+  async function finishCurrentTest() {
     const missing = currentTestItems.length - currentTestAnswered;
     if (missing > 0) {
       setCandidateError(`Faltan ${missing} respuestas en esta prueba antes de continuar.`);
       return;
     }
+    if (isSubmitting || saveBusy) return;
+    if (!await saveCandidateProgress()) { setCandidateError("Falta confirmar el respaldo. Reintenta guardar antes de continuar."); return; }
     recordCurrentTestDuration(currentTestId);
     setCandidateError("");
     if (candidateTestIndex < candidateTestIds.length - 1) {
       setCandidateStage("break");
       return;
     }
-    void finishCandidate();
+    setCandidateStage("review");
   }
 
   function continueToNextTest() {
@@ -488,9 +517,10 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     setCandidateError("");
     try {
       if (hasSupabase && candidateSessionId) {
+        if (!await saveCandidateProgress()) { setCandidateError("No se confirmó el respaldo. Tus respuestas siguen aquí; reintenta guardar y enviar."); return; }
         const response = await fetch("/api/evaluaciones/sesion", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "complete", ...currentCandidateAccess(), sessionId: candidateSessionId, responses: candidateResponses, testDurationsSeconds: testDurationsRef.current, timedOut }) });
-        const data = await response.json() as { error?: string };
-        if (!response.ok) {
+        const data = await response.json() as { error?: string; received?: boolean; receipt?: unknown };
+        if (!response.ok || !data.received || !isCandidateReceipt(data.receipt) || data.receipt.code !== candidateCode) {
           setCandidateError(data.error ?? "No se pudo guardar la aplicación. El código no se consumió; intenta de nuevo.");
           return;
         }
@@ -510,10 +540,10 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
     } finally {
       setIsSubmitting(false);
     }
-  }, [answered, candidateCode, candidateItems, candidateResponses, candidateSessionId, candidateTestIds, candidateTestIndex, currentCandidateAccess, isSubmitting, recordCurrentTestDuration]);
+  }, [answered, candidateCode, candidateItems, candidateResponses, candidateSessionId, candidateTestIds, candidateTestIndex, currentCandidateAccess, isSubmitting, recordCurrentTestDuration, saveCandidateProgress]);
 
   useEffect(() => {
-    if (candidateStage !== "quiz" && candidateStage !== "break") {
+    if (candidateStage !== "quiz" && candidateStage !== "break" && candidateStage !== "review") {
       timeoutTriggeredRef.current = false;
       return undefined;
     }
@@ -557,13 +587,15 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
 {mode === "recruiter" && pdfPreview && <EvaluationPdfPreview url={pdfPreview.url} code={pdfPreview.code} onClose={()=>setPdfPreview(null)} />}
 {mode === "recruiter" && <div className="super-battery-panel">{!recruiterToken ? <p>Inicia sesión desde Microhub para entrar al espacio de reclutamiento.</p> : <div className="super-battery-dashboard" aria-busy={dashboardLoading}>
   {recruiterError && <p className="super-battery-error" role="alert">{recruiterError}</p>}
+  <TalentApplicationChecklist />
   {(recruiterView === "configure" || recruiterView === "all") && selectedPresetId === "liderazgo-coordinacion-sucursal" && <p>Enfoque en coordinación, supervisión y comunicación con familias. El banco de liderazgo es original y exploratorio; contrasta los resultados con entrevista y una tarea práctica.</p>}
   {recruiterView !== "configure" && recruiterView !== "all" && <p role="status">{message}</p>}
   <div className="super-battery-dashboard-head"><div><p className="section-label">Microtalento · Tu espacio</p><h3 id="talent-recruiter-heading">{recruiterView === "batteries" ? "Baterías y ligas" : recruiterView === "sessions" ? "Seguimiento de aplicaciones" : recruiterView === "results" ? "Resultados y reportes" : <>Configurar una <em>batería.</em></>}</h3><small>{recruiterView === "configure" || recruiterView === "all" ? "Selecciona las pruebas para el puesto y genera una aplicación por candidato." : "Consulta los registros autorizados de tu espacio, incluido el histórico recuperado."}</small></div>{!embedded && <button className="super-battery-back" type="button" onClick={() => void signOut()}>Cerrar sesión</button>}</div>
   <div className="talent-report-access"><div><strong>Resultados y PDF</strong><p>{sessions.filter(session=>session.estado==="completado").length} aplicaciones completadas en este espacio.</p></div>{recruiterView!=="results"?<button className="super-battery-small-action" type="button" onClick={()=>changeRecruiterView("results")}>Ver resultados y PDF</button>:<button className="super-battery-small-action" type="button" onClick={()=>changeRecruiterView("configure")}>Volver a preparar batería</button>}</div>
   {(recruiterView === "all" || recruiterView === "configure") && <div className={`super-battery-admin-grid ${catalogStyles.configuration}`}><section><p className="section-label">Nueva batería</p><label>Preset auditable<select value={selectedPresetId} onChange={(event) => selectPreset(event.target.value)}>{batteryPresets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select></label><label>Nombre<input value={batteryName} maxLength={200} placeholder="Ej. Coordinación educativa · Convocatoria 2026" onChange={(event) => setBatteryName(event.target.value)} /></label><p>Identifica aquí el puesto o la convocatoria. La batería se guarda sin cambiar las aplicaciones anteriores.</p><label>Clasificación de puesto<select value={batteryClassification} onChange={(event) => setBatteryClassification(event.target.value)}>{["1-A", "1-B", "2-A", "2-B", "3-A", "3-B", "3-C", "3-D", "PSIC-CLIN-INF", "custom"].map((value) => <option key={value} value={value}>{value === "custom" ? "Personalizada · Nuevo puesto" : value}</option>)}</select></label><label>Tiempo total (minutos)<input type="number" inputMode="numeric" min="1" max="240" value={batteryMinutes} onChange={(event) => setBatteryMinutes(event.target.value)} /></label><button className="super-battery-action" type="button" disabled={isCreatingBattery || selectedTestIds.length === 0} onClick={() => void createBattery()}>{isCreatingBattery ? "Creando…" : "Crear batería ↗"}</button><p className="super-battery-feedback" role="status">{message}</p>{shareLink && <div className="super-battery-share"><p className="super-battery-share-note">Código único de aplicación (batería completa): <strong>{demoCode}</strong>. Comparte una sola liga para responder todos sus tests.</p><label>Liga para el candidato<input readOnly value={shareLink} onFocus={(event) => event.currentTarget.select()} /></label><button className="super-battery-small-action" type="button" onClick={copyShareLink}>Copiar liga del candidato ↗</button></div>}</section><TalentTestCatalog tests={currentBatteryTestCatalog} selectedIds={selectedTestIds} timeLimit={configuredTimeLimit} onToggle={testId => setSelectedTestIds(current => current.includes(testId) ? current.filter(id => id !== testId) : [...current, testId])} /></div>}
   {(recruiterView === "all" || recruiterView === "batteries" || recruiterView === "configure") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Baterías disponibles</h4><span>{batteries.length}</span></div>{batteries.length ? batteries.map((battery) => <article key={battery.id}><div><strong>{battery.nombre}</strong><small>{battery.clasificacion_puesto} · {battery.tiempo_total_min} min{battery.read_only ? " · Histórico compartido" : ""}</small></div><div>{!battery.read_only && <button className="super-battery-small-action" type="button" disabled={isGeneratingLink} onClick={() => void createCode(battery.id)}>{isGeneratingLink ? "Generando…" : "Generar liga para candidato ↗"}</button>}<button className="super-battery-small-action" type="button" disabled={isCreatingBattery} onClick={() => void cloneBattery(battery.id)}>Duplicar para otro puesto</button></div></article>) : <p>{dashboardLoading ? "Cargando baterías…" : "Aún no hay baterías en este espacio."}</p>}{recruiterView === "batteries" && shareLink && <div className="super-battery-share"><label>Liga para el candidato<input readOnly value={shareLink} onFocus={event=>event.currentTarget.select()} /></label><p>Una sola liga para toda la batería · {demoCode}</p><button type="button" className="super-battery-small-action" onClick={copyShareLink}>Copiar liga del candidato</button></div>}</div>}
-  {(recruiterView === "all" || recruiterView === "sessions" || recruiterView === "results") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Sesiones y resultados</h4><button className="super-battery-small-action" type="button" onClick={() => { void loadDashboard().catch(() => setRecruiterError("No se pudo actualizar el dashboard.")); }}>Actualizar ↻</button></div><label>Buscar aplicaciones<input type="search" value={sessionSearch} onChange={event=>setSessionSearch(event.target.value)} placeholder="Código, candidatura, empresa o batería" /></label><label className="talent-withdrawn-filter"><input type="checkbox" checked={showWithdrawn} onChange={event=>setShowWithdrawn(event.target.checked)} />Mostrar ligas retiradas</label><p>{visibleSessions.length} de {sessions.length} aplicaciones{recruiterView === "results" ? " · Solo completadas" : ""}</p>{visibleSessions.length ? visibleSessions.map((session) => <article key={session.id}><div><strong>{session.codigo}</strong><small>{session.baterias?.nombre ?? "Batería"} · {session.candidato_nombre ?? "Sin nombre capturado"} · {session.estado} · {formatDate(session.created_at)}{session.read_only ? " · Histórico compartido" : ""}</small>{session.estado === "completado" && <p className="super-battery-feedback">Resultados recibidos · Perfil descriptivo: <strong>{session.resultados?.globalScore ?? "—"}/100</strong>{session.resultados?.dimensions ? ` · ${session.resultados.dimensions.length} dimensiones` : ""}</p>}</div><div><button className="super-battery-small-action" type="button" onClick={()=>setSelectedContactId(session.id)}>Ficha de contacto</button>{(session.estado === "creado" || session.estado === "en_progreso") && !session.read_only && <button className="super-battery-small-action" type="button" onClick={() => copyShareLinkForCode(session.codigo, session.access_token)}>Copiar liga ↗</button>}{session.estado === "creado" && !session.iniciado_en && !session.read_only && (withdrawId===session.id?<div className="talent-withdraw-confirm" role="group" aria-label="Confirmar retiro de liga"><p>¿Retirar {session.codigo}? La liga dejará de funcionar.</p><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>void withdrawUnused(session.id)}>Confirmar retiro sin uso</button><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>setWithdrawId("")}>Cancelar</button></div>:<button className="super-battery-small-action" onClick={()=>setWithdrawId(session.id)}>Retirar liga sin uso</button>)}{session.motivo_bloqueo==="retirada_sin_uso"&&<small>Liga retirada · folio conservado</small>}{session.estado === "completado" && <><button className="super-battery-small-action" type="button" onClick={() => setSelectedResultSessionId(session.id)}>Ver resultados ↗</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id,true)}>{pdfPendingId===session.id?"Abriendo PDF…":"Ver PDF"}</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id)}>Descargar PDF ↗</button></>}</div></article>) : <p>{dashboardLoading ? "Cargando aplicaciones…" : "No hay aplicaciones que coincidan con esta vista."}</p>}{selectedContact&&<TalentContactSheet key={selectedContact.id} sessionId={selectedContact.id} code={selectedContact.codigo} onClose={()=>setSelectedContactId("")}/>}
+  {(recruiterView === "all" || recruiterView === "sessions" || recruiterView === "results") && <div className="super-battery-list"><div className="super-battery-list-head"><h4>Sesiones y resultados</h4><button className="super-battery-small-action" type="button" onClick={() => { void loadDashboard().catch(() => setRecruiterError("No se pudo actualizar el dashboard.")); }}>Actualizar ↻</button></div><label>Buscar aplicaciones<input type="search" value={sessionSearch} onChange={event=>setSessionSearch(event.target.value)} placeholder="Código, candidatura, empresa o batería" /></label><label className="talent-withdrawn-filter"><input type="checkbox" checked={showWithdrawn} onChange={event=>setShowWithdrawn(event.target.checked)} />Mostrar ligas retiradas</label><p>{visibleSessions.length} de {sessions.length} aplicaciones{recruiterView === "results" ? " · Solo completadas" : ""}</p>{visibleSessions.length ? visibleSessions.map((session) => <article key={session.id}><div><strong>{session.codigo}</strong><small>{session.baterias?.nombre ?? "Batería"} · {session.candidato_nombre ?? "Sin nombre capturado"} · {session.estado} · {formatDate(session.created_at)}{session.read_only ? " · Histórico compartido" : ""}</small>{session.estado !== "bloqueado" && <TalentApplicationProgress sessionId={session.id} code={session.codigo} />}{session.estado === "completado" && <p className="super-battery-feedback">Resultados recibidos · Perfil descriptivo: <strong>{session.resultados?.globalScore ?? "—"}/100</strong>{session.resultados?.dimensions ? ` · ${session.resultados.dimensions.length} dimensiones` : ""}</p>}</div><div><button className="super-battery-small-action" type="button" onClick={()=>setSelectedContactId(session.id)}>Ficha de contacto</button>{(session.estado === "creado" || session.estado === "en_progreso") && !session.read_only && <button className="super-battery-small-action" type="button" onClick={() => copyShareLinkForCode(session.codigo, session.access_token)}>Copiar liga ↗</button>}{session.estado === "creado" && !session.iniciado_en && !session.read_only && (withdrawId===session.id?<div className="talent-withdraw-confirm" role="group" aria-label="Confirmar retiro de liga"><p>¿Retirar {session.codigo}? La liga dejará de funcionar.</p><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>void withdrawUnused(session.id)}>Confirmar retiro sin uso</button><button className="super-battery-small-action" disabled={withdrawing} onClick={()=>setWithdrawId("")}>Cancelar</button></div>:<button className="super-battery-small-action" onClick={()=>setWithdrawId(session.id)}>Retirar liga sin uso</button>)}{session.motivo_bloqueo==="retirada_sin_uso"&&<small>Liga retirada · folio conservado</small>}{session.estado === "completado" && <><button className="super-battery-small-action" type="button" onClick={() => setSelectedResultSessionId(session.id)}>Ver resultados ↗</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id,true)}>{pdfPendingId===session.id?"Abriendo PDF…":"Ver PDF"}</button><button className="super-battery-small-action" type="button" disabled={Boolean(pdfPendingId)} onClick={() => void downloadPdf(session.id)}>Descargar PDF ↗</button></>}</div></article>) : <p>{dashboardLoading ? "Cargando aplicaciones…" : "No hay aplicaciones que coincidan con esta vista."}</p>}{selectedContact&&<TalentContactSheet key={selectedContact.id} sessionId={selectedContact.id} code={selectedContact.codigo} onClose={()=>setSelectedContactId("")}/>}
+{recruiterView==="results"&&sessions.some(s=>s.estado==="en_progreso")&&<p className={continuity.notice}>Los PDF corresponden a entregas confirmadas. Hay {sessions.filter(s=>s.estado==="en_progreso").length} aplicaciones en progreso. <button className="super-battery-small-action" onClick={()=>changeRecruiterView("sessions")}>Revisar aplicaciones pendientes</button></p>}
 {selectedResultSession && <ResultDetails session={selectedResultSession} onClose={() => setSelectedResultSessionId("")} />}</div>}
 </div>}</div>}
       {mode === "candidate" && (
@@ -582,10 +614,12 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
               <label>Nombre<input autoComplete="name" enterKeyHint="next" value={candidateName} onChange={(event) => setCandidateName(event.target.value)} required /></label>
               <label>Edad<input type="number" inputMode="numeric" enterKeyHint="next" min="14" max="100" value={candidateAge} onChange={(event) => setCandidateAge(event.target.value)} required /></label>
               <label>Empresa a la que aplicas<input autoComplete="organization" enterKeyHint="go" value={candidateCompany} onChange={(event) => setCandidateCompany(event.target.value)} /></label>
+              <div className={continuity.notice}><strong>Antes de comenzar</strong><p>La batería puede incluir varias pruebas. Completar una sección no envía la evaluación: al terminar todas deberás revisar y confirmar el envío.</p><p>Reserva el tiempo indicado por tu reclutador. El tiempo corre desde el inicio, incluidos los descansos. Usa el mismo navegador y conserva la liga completa; si cambia el dominio o pierdes el acceso, comunícalo antes de continuar.</p></div>
               <button className="super-battery-action" type="submit" disabled={checkingAccess || accessCheckFailed}>{checkingAccess ? "Verificando acceso…" : "Comenzar evaluación ↗"}</button>
               {candidateError && <p className="super-battery-error">{candidateError}</p>}
             </form>
           )}
+          {["quiz","break","review"].includes(candidateStage)&&<aside className={continuity.notice} aria-label="Estado de la batería"><strong>{journey.completedTests} de {journey.totalTests} pruebas respondidas · Entrega final pendiente</strong><p>{answered}/{candidateItems.length} respuestas en esta pantalla. La aplicación termina cuando el servidor confirme el envío de la batería.</p><button className="super-battery-small-action" type="button" disabled={saveBusy||isSubmitting} onClick={()=>void saveCandidateProgress()}>{saveBusy?"Guardando avance…":"Guardar avance ahora"}</button>{secondsLeft<=0&&<button className="super-battery-small-action" type="button" disabled={saveBusy||isSubmitting} onClick={()=>void finishCandidate(true)}>Reintentar envío por tiempo finalizado</button>}{saveStatus&&<p role="status">{saveStatus}</p>}</aside>}
           {candidateStage === "quiz" && (
             <div className="super-battery-quiz" onContextMenu={(event) => event.preventDefault()} onCopy={(event) => event.preventDefault()} onPaste={(event) => event.preventDefault()}>
               <div className="super-battery-quiz-head">
@@ -599,7 +633,7 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
                 </div>
               </div>
               <div className="super-battery-mobile-progress" aria-label="Progreso de la evaluación"><span>Prueba {candidateTestIndex + 1}/{candidateTestIds.length}<small>{currentTestAnswered}/{currentTestItems.length} respuestas</small></span><span><strong>{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</strong><small>tiempo restante</small></span></div>
-              <div className="super-battery-progress"><span style={{ width: `${progress}%` }} /></div>
+              <div className="super-battery-progress" role="progressbar" aria-label="Respuestas de toda la batería" aria-valuemin={0} aria-valuemax={candidateItems.length} aria-valuenow={answered}><span style={{ width: `${progress}%` }} /></div>
               <section className="super-battery-dimension">
                 <p className="section-label">Prueba {candidateTestIndex + 1} de {candidateTestIds.length}</p>
                 <h4>{currentTest?.name ?? "Prueba asignada"}</h4>
@@ -614,24 +648,25 @@ export function SuperBattery01({ initialCandidateCode, initialCandidateAccessTok
               </section>
               <div className="super-battery-quiz-foot">
                 <p>{answered}/{candidateItems.length} respuestas · {currentTestAnswered}/{currentTestItems.length} en esta prueba</p>
-                <button className="super-battery-action" type="button" disabled={isSubmitting} onClick={finishCurrentTest}>
-                  {isSubmitting ? "Guardando…" : candidateTestIndex < candidateTestIds.length - 1 ? "Terminar prueba y descansar ↗" : "Enviar batería ↗"}
+                <button className="super-battery-action" type="button" disabled={isSubmitting||saveBusy} onClick={()=>void finishCurrentTest()}>
+                  {isSubmitting ? "Guardando…" : candidateTestIndex < candidateTestIds.length - 1 ? "Guardar prueba y continuar ↗" : "Enviar batería ↗"}
                 </button>
               </div>
-              {saveStatus&&<p role="status">{saveStatus}</p>}{candidateError && <p className="super-battery-error">{candidateError}</p>}
+              {candidateError && <p className="super-battery-error" role="alert">{candidateError}</p>}
             </div>
           )}
           {candidateStage === "break" && (
             <section className="super-battery-thanks super-battery-rest" aria-live="polite">
               <span aria-hidden="true">✳</span>
-              <p className="section-label">Prueba {candidateTestIndex + 1} de {candidateTestIds.length} completada</p>
-              <h3>Toma un descanso <em>y continúa.</em></h3>
-              <p>Toma unos momentos para descansar y luego continuar con la siguiente prueba.</p>
+              <p className="section-label">Prueba {candidateTestIndex + 1} de {candidateTestIds.length} respondida</p>
+              <h3>Esta prueba terminó.<br /><em>La batería continúa.</em></h3>
+              <p>Aún faltan {candidateTestIds.length-candidateTestIndex-1} pruebas. Tu avance está respaldado, pero la batería todavía no fue enviada. Continúa con la siguiente sección.</p>
               <small>La siguiente prueba es <strong>{batteryTestCatalog.find((test) => test.id === candidateTestIds[candidateTestIndex + 1])?.name ?? "la siguiente sección"}. </strong>El tiempo total de la batería sigue corriendo.</small>
               <button className="super-battery-action" type="button" disabled={secondsLeft <= 0} onClick={continueToNextTest}>Continuar ↗</button>
-              {saveStatus&&<p role="status">{saveStatus}</p>}{candidateError && <p className="super-battery-error">{candidateError}</p>}
+              {candidateError && <p className="super-battery-error" role="alert">{candidateError}</p>}
             </section>
           )}
+          {candidateStage === "review" && <section className={continuity.review} aria-labelledby="candidate-review-title"><p className="section-label">Último paso · confirmar entrega</p><h3 id="candidate-review-title">Revisa y envía <em>tu batería.</em></h3><p>Respondiste {answered}/{candidateItems.length} reactivos en {journey.completedTests}/{journey.totalTests} pruebas. Todavía falta confirmar el envío.</p><ul className={continuity.steps}>{journey.tests.map(test=><li key={test.testId}><span>{batteryTestCatalog.find(t=>t.id===test.testId)?.name??test.testId}</span><strong>{test.answered}/{test.total}</strong></li>)}</ul><p>Espera a ver el acuse con tu folio y fecha. Un avance guardado o esta pantalla no confirma una entrega.</p><div className={continuity.actions}><button className="super-battery-action" type="button" disabled={isSubmitting||saveBusy} onClick={()=>void finishCandidate()}>{isSubmitting?"Confirmando recepción…":"Confirmar y enviar batería"}</button><button className="super-battery-small-action" type="button" disabled={isSubmitting} onClick={()=>setCandidateStage("quiz")}>Volver a la última prueba</button></div>{candidateError&&<p role="alert" className="super-battery-error">{candidateError}</p>}</section>}
           {candidateStage === "thanks" && (
             <div className="super-battery-thanks">
               <span>✳</span>

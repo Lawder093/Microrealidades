@@ -104,7 +104,10 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       assert.equal((await progress({},0)).status,409);
       const resumed=await (await candidate.POST(request(startBody(),null,null,cookie))).json();assert.deepEqual(resumed.draftResponses,partial);assert.equal(resumed.draftRevision,1);
       await assert.rejects(asUser(gateway.db,ids.professional,tx=>tx.query("select * from micro_candidate_drafts")));
-      const attempts=await Promise.all([progress(partial,1),progress(partial,1)]);assert.equal(attempts.filter(r=>r.status===200).length,1);
+      const extended=Object.fromEntries(Object.entries(answerSet(started).wire).slice(0,4));
+      const attempts=await Promise.all([progress(partial,1),progress(extended,1)]);assert.equal(attempts.filter(r=>r.status===200).length,1);
+      const saved=(await gateway.db.query("select revision,responses from micro_candidate_drafts where session_id=$1",[started.sessionId])).rows[0];
+      assert.equal(saved.revision,2);assert.deepEqual(saved.responses,attempts[0].status===200?partial:extended);
     });
     const complete = (values, extras = {}) => candidate.POST(request({ action: "complete", code: created.session.codigo, accessToken: created.session.access_token, sessionId: started.sessionId, responses: values, ...extras }, null, null, cookie));
     await t.test("rechaza omisiones, valores fuera de rango, ítems extra y timeout falso", async () => {
@@ -114,14 +117,19 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       for (const [values, extras] of [[missing, {}], [missing, { timedOut: true }], [{ ...answers, lc01: "X" }, {}], [{ ...answers, pt01: 6 }, {}], [{ ...answers, extra: "B" }, {}]]) assert.equal((await complete(values, extras)).status, 400);
       assert.equal(gateway.objects.size, 0);
     });
-    await t.test("fallar el almacenamiento conserva la aplicación y permite reintentar", async () => {
-      const fetchOriginal = globalThis.fetch;
+    await t.test("fallar Storage confirma el envío y conserva resultados para reconstruir PDF", async () => {
+      const {session}=await (await postRecruiter({action:"create-session",batteryId:created.session.bateria_id})).json();
+      const res=await candidate.POST(request({action:"start",code:session.codigo,accessToken:session.access_token,name:"QA PDF pendiente",age:32}));
+      const app=await res.json(),resume=res.headers.get("set-cookie").split(";")[0],values=answerSet(app).wire;
+      const fetchOriginal=globalThis.fetch;
       try {
-        globalThis.fetch = (url, init) => String(url).includes("/storage/v1/object/") && init?.method === "POST" ? Promise.resolve(new Response("{}", { status: 503 })) : fetchOriginal(url, init);
-        assert.equal((await complete(answers)).status, 503);
-      } finally { globalThis.fetch = fetchOriginal; }
-      assert.equal((await gateway.db.query("select estado from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].estado, "en_progreso");
-      assert.deepEqual((await gateway.db.query("select responses from micro_candidate_drafts where session_id=$1",[started.sessionId])).rows[0].responses,answers);
+        globalThis.fetch=(url,init)=>String(url).startsWith(gateway.origin+"/storage/v1/object/")&&init?.method==="POST"?Promise.resolve(new Response("{}",{status:503})):fetchOriginal(url,init);
+        const done=await candidate.POST(request({action:"complete",code:session.codigo,accessToken:session.access_token,sessionId:session.id,responses:values},null,null,resume));
+        assert.equal(done.status,200,await done.clone().text());assert.equal((await done.json()).reportStatus,"on_request");
+      } finally {globalThis.fetch=fetchOriginal;}
+      const stored=(await gateway.db.query("select estado,respuestas,resultados,pdf_path from sesiones_evaluacion where id=$1",[session.id])).rows[0];
+      assert.equal(stored.estado,"completado");assert.deepEqual(stored.respuestas,answerSet(app).canonical);assert.ok(stored.resultados);assert.equal(stored.pdf_path,null);
+      assert.deepEqual((await gateway.db.query("select responses from micro_candidate_drafts where session_id=$1",[session.id])).rows[0].responses,values);
     });
     await t.test("califica en servidor, conserva respuestas y almacena un PDF íntegro de seis páginas", async () => {
       const response = await complete(answers, { globalScore: 1, testDurationsSeconds: Object.fromEntries(started.battery.pruebas.map((a) => [a.prueba_id, 600])) });
@@ -140,7 +148,7 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const download = await get(started.sessionId, token, org.workspace_id);
       assert.equal(download.status, 200);
       assert.deepEqual(Buffer.from(await download.arrayBuffer()), pdf);
-      assert.equal((await complete({ ...answers, lc01: "A" })).status, 409);
+      const repeated=await complete({ ...answers, lc01: "A" });assert.equal(repeated.status,200);assert.equal((await repeated.json()).alreadyReceived,true);
       assert.equal((await candidate.POST(request(startBody(), null, null, cookie))).status, 409);
       assert.deepEqual((await gateway.db.query("select respuestas from sesiones_evaluacion where id=$1", [started.sessionId])).rows[0].respuestas, answerSet(started).canonical);
     });
@@ -229,8 +237,10 @@ test("liderazgo: liga privada, aplicación, calificación, PDF y aislamiento de 
       const winner=starts.find(r=>r.status===200),cookie=winner.headers.get("set-cookie").split(";")[0],app=await winner.json();
       const payloads=[1,5].map(value=>Object.fromEntries(app.items.map(i=>[i.id,value])));
       const submissions=await Promise.all(payloads.map(responses=>candidate.POST(request({action:"complete",code:session.codigo,accessToken:session.access_token,sessionId:session.id,responses},null,null,cookie))));
-      assert.equal(submissions.filter(r=>r.status===200).length,1);assert.equal(submissions.filter(r=>r.status===409).length,1);
-      const saved=(await gateway.db.query("select respuestas,pdf_path,pdf_hash from sesiones_evaluacion where id=$1",[session.id])).rows[0];assert.deepEqual(saved.respuestas,payloads[submissions.findIndex(r=>r.status===200)]);
+      const messages=await Promise.all(submissions.map(r=>r.clone().json()));
+      const winners=submissions.map((r,i)=>({r,i})).filter(({r,i})=>r.status===200&&!messages[i].alreadyReceived);assert.equal(winners.length,1);
+      assert.ok(submissions.every((r,i)=>r.status===409||(r.status===200&&messages[i].received)));
+      const saved=(await gateway.db.query("select respuestas,pdf_path,pdf_hash from sesiones_evaluacion where id=$1",[session.id])).rows[0];assert.deepEqual(saved.respuestas,payloads[winners[0].i]);
       assert.equal(createHash("sha256").update(gateway.objects.get(saved.pdf_path).bytes).digest("hex"),saved.pdf_hash);
     });
     await t.test("25 ligas concurrentes conservan folios y secretos únicos sin reutilización",async()=>{

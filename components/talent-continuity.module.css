@@ -1,0 +1,134 @@
+.notice,
+.review,
+.receipt {
+  padding: 20px;
+  border: 1px solid #25749c60;
+  border-left: 4px solid var(--blue, #25749c);
+  margin: 22px 0;
+  background: #25749c09;
+  color: var(--ink, #101114);
+  font-family: inherit;
+}
+.notice p,
+.review p,
+.receipt p {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+.notice summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.notice ol {
+  padding-left: 22px;
+}
+.notice ol li {
+  margin: 12px 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.notice strong,
+.review strong {
+  font-weight: 700;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  padding: 10px 0;
+  border-bottom: 1px solid #10111425;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.steps span {
+  overflow-wrap: anywhere;
+}
+.steps strong {
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+}
+.actions button {
+  min-height: 44px;
+}
+.actions button:focus-visible,
+.recruiter button:focus-visible {
+  outline: 3px solid var(--blue, #25749c);
+  outline-offset: 3px;
+}
+.recruiter {
+  margin-top: 15px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink, #101114);
+}
+.recruiter section {
+  margin-top: 15px;
+  border-left: 3px solid var(--blue, #25749c);
+  padding: 2px 15px;
+}
+.recruiter p {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  margin: 8px 0 !important;
+  overflow-wrap: anywhere;
+}
+.recruiter small {
+  font-size: 12px;
+  line-height: 1.6;
+  display: block;
+}
+.recruiter ul {
+  list-style: none;
+  padding: 0;
+  margin: 15px 0;
+}
+.recruiter li {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #10111420;
+  padding: 10px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.recruiter li span {
+  overflow-wrap: anywhere;
+}
+.recruiter li strong {
+  white-space: nowrap;
+}
+.receipt {
+  max-width: 760px;
+  background: var(--paper, #f1efe8);
+  margin-top: 30px;
+}
+.receipt time {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .notice,
+  .review,
+  .receipt {
+    padding: 15px;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .actions button {
+    width: 100%;
+  }
+}
