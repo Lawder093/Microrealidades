@@ -1,5 +1,6 @@
 /** Navegación pública; los permisos se comprueban por separado en servidor y BD. */
 export const microtalentoSections = [
+  { id: "agency", slug: "agencia", label: "Agencia y reclutamiento" },
   { id: "configure", slug: "baterias", label: "Preparar batería" },
   { id: "batteries", slug: "ligas", label: "Ligas para candidatos" },
   { id: "sessions", slug: "aplicaciones", label: "Seguimiento" },

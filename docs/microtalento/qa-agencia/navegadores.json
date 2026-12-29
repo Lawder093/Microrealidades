@@ -1,0 +1,70 @@
+{
+  "syntheticOnly": true,
+  "productionAccessed": false,
+  "profiles": [
+    {
+      "name": "chrome-desktop",
+      "checks": [
+        "Landing pública funcional, sin Micro ID",
+        "Micro ID y entrada integrada a la agencia",
+        "Cliente persistido con contacto empresarial",
+        "Levantamiento por secciones, guardado y versión confirmada con evidencia",
+        "PDF de levantamiento descargado y válido",
+        "Enlace reutilizable generado desde la interfaz",
+        "Publicación y API ocultan el sueldo sin autorización",
+        "Postulación anónima real en el ATS sin evaluación obligatoria",
+        "Recuperación privada desde la entrada de postulación",
+        "Movimiento de etapa accesible y registrado",
+        "Sin desbordamiento horizontal del documento",
+        "Sin excepciones JavaScript"
+      ],
+      "errors": []
+    },
+    {
+      "name": "chrome-mobile",
+      "checks": [
+        "Landing pública funcional, sin Micro ID",
+        "Micro ID y entrada integrada a la agencia",
+        "Cliente persistido con contacto empresarial",
+        "Levantamiento por secciones, guardado y versión confirmada con evidencia",
+        "PDF de levantamiento descargado y válido",
+        "Enlace reutilizable generado desde la interfaz",
+        "Publicación y API ocultan el sueldo sin autorización",
+        "Postulación anónima real en el ATS sin evaluación obligatoria",
+        "Recuperación privada desde la entrada de postulación",
+        "Movimiento de etapa accesible y registrado",
+        "Sin desbordamiento horizontal del documento",
+        "Sin excepciones JavaScript"
+      ],
+      "errors": []
+    },
+    {
+      "name": "webkit-mobile",
+      "checks": [
+        "Landing pública funcional, sin Micro ID",
+        "Micro ID y entrada integrada a la agencia",
+        "Cliente persistido con contacto empresarial",
+        "Levantamiento por secciones, guardado y versión confirmada con evidencia",
+        "PDF de levantamiento descargado y válido",
+        "Enlace reutilizable generado desde la interfaz",
+        "Publicación y API ocultan el sueldo sin autorización",
+        "Postulación anónima real en el ATS sin evaluación obligatoria",
+        "Recuperación privada desde la entrada de postulación",
+        "Movimiento de etapa accesible y registrado",
+        "Sin desbordamiento horizontal del documento",
+        "Sin excepciones JavaScript"
+      ],
+      "errors": []
+    }
+  ],
+  "normalUser": {
+    "legacyToolsPreserved": true,
+    "agencyHidden": true,
+    "directUrlDenied": true
+  },
+  "limitedClient": {
+    "legacyToolsHidden": true,
+    "privateAreasHidden": true,
+    "directLegacyUrlDenied": true
+  }
+}

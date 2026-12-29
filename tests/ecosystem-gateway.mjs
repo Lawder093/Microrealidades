@@ -20,7 +20,8 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
   const tokens = new Map(),
     refreshes = new Map(),
     objects = new Map(),
-    mail = [];
+    mail = [],
+    signedObjects = new Map();
   const userData = async (id) =>
     (
       await db.query(
@@ -169,6 +170,19 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
         const all = [...objects.entries()].filter(([name])=>name.startsWith(bucket+'/')).reverse();
         return send(all.slice(input.offset ?? 0,(input.offset ?? 0)+(input.limit ?? 100)).map(([path,object])=>({name:path.slice(bucket.length+1),created_at:object.createdAt ?? new Date().toISOString(),metadata:{size:object.bytes.length}})));
       }
+      if (url.pathname.startsWith("/storage/v1/object/sign/")) {
+        const path=decodeURIComponent(url.pathname.slice("/storage/v1/object/sign/".length));
+        if(req.method==='POST'){
+          if(req.headers.authorization!==`Bearer ${QA_SERVICE_KEY}`)return send({error:'Forbidden'},403);
+          if(!objects.has(path))return send({error:'Not found'},404);
+          const signed=randomUUID();signedObjects.set(signed,{path,expiresAt:Date.now()+Number(input.expiresIn)*1000,expiresIn:input.expiresIn});
+          return send({signedURL:`/object/sign/${path}?token=${signed}`});
+        }
+        const signed=signedObjects.get(url.searchParams.get('token'));
+        if(!signed||signed.path!==path||signed.expiresAt<Date.now())return send({error:'Forbidden'},403);
+        const object=objects.get(path);if(!object)return send({error:'Not found'},404);
+        res.writeHead(200,{'Content-Type':object.type});return res.end(object.bytes);
+      }
       if (url.pathname.startsWith("/storage/v1/object/")) {
         if (req.headers.authorization !== `Bearer ${QA_SERVICE_KEY}`)
           return send({ error: "Forbidden" }, 403);
@@ -316,6 +330,7 @@ export async function evaluationGateway(port = 4881, clientOrigin = "http://127.
     origin: `http://127.0.0.1:${server.address().port}`,
     session,
     objects,
+    signedObjects,
     mail,
     ids,
     close: async () => {

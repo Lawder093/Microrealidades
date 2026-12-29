@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ResearchEntry } from "@/components/research/entry";
 import dynamic from "next/dynamic";
-import { Suspense, useId, type KeyboardEvent } from "react";
+import { Suspense, useId, useEffect,useState, type KeyboardEvent } from "react";
 import { useMicrohubAuth } from "@/components/microhub-auth-provider";
 import { useEcosystem } from "@/components/ecosystem-provider";
 import { MicrohubPreview } from "@/components/microhub-preview";
@@ -65,32 +65,43 @@ export function MicrohubWorkbench({researchEnabled=false}:{researchEnabled?:bool
   return <section className="hub-section" data-microhub-state="catalog"><div className="hub-section-heading"><p className="section-label">MicroHub · Catálogo de herramientas</p><h2>Elige tu <em>espacio.</em></h2><p>Consulta las herramientas habilitadas para tu cuenta y espacio de trabajo.</p></div><MicrohubAccount /><ModuleCatalog />{researchEnabled&&<ResearchEntry/>}</section>;
 }
 
-export function MicrotalentoWorkbench() {
+const Agency = dynamic(()=>import('@/components/ats/workspace').then(m=>m.AtsWorkspace),{loading:()=> <p role="status">Preparando la agencia…</p>});
+export function MicrotalentoWorkbench({atsEnabled=false}:{atsEnabled?:boolean}) {
   const {session,loading}=useMicrohubAuth();
   if(loading)return <section className="hub-section" role="status">Preparando Microtalento…</section>;
   if(!session)return <MicrohubAccess product="Microtalento">{null}</MicrohubAccess>;
-  return <ProfessionalWorkbench key={session.user.id}/>;
+  return <ProfessionalWorkbench key={session.user.id} atsEnabled={atsEnabled}/>;
 }
 
 const Reliability = dynamic(() => import("@/components/admin/reliability-panel").then(module => module.ReliabilityPanel), {loading:()=> <p role="status">Abriendo archivo de fiabilidad…</p>});
 
-function ProfessionalWorkbench() {
+function ProfessionalWorkbench({atsEnabled=false}:{atsEnabled?:boolean}) {
   const id = useId();
   const { session, signOut } = useMicrohubAuth();
-  const { data, loading, error, workspaceId, reload } = useEcosystem();
+  const { data, loading, error, workspaceId, reload,workspaceFetch } = useEcosystem();
   const query=useSearchParams();
   const allowed = canUseModule(data, workspaceId, "microtalento");
+  const[agencyAccess,setAgencyAccess]=useState({workspace:'',allowed:false,legacyAllowed:false});
+  useEffect(()=>{
+    if(!atsEnabled||!allowed||!workspaceId)return;
+    let active=true;
+    void workspaceFetch('/api/microtalento/ats?access=1').then(async r=>{const d=await r.json();if(active)setAgencyAccess({workspace:workspaceId,allowed:r.ok&&d.allowed===true,legacyAllowed:r.ok&&d.legacyAllowed===true});}).catch(()=>{if(active)setAgencyAccess({workspace:workspaceId,allowed:false,legacyAllowed:false});});
+    return()=>{active=false;};
+  },[atsEnabled,allowed,workspaceId,workspaceFetch]);
+  const agencyAllowed=atsEnabled&&allowed&&Boolean(data?.permissions.superadmin||(agencyAccess.workspace===workspaceId&&agencyAccess.allowed));
+  const legacyAllowed=allowed&&(!atsEnabled||Boolean(data?.permissions.superadmin)||(agencyAccess.workspace===workspaceId&&agencyAccess.legacyAllowed));
+  const agencyReady=!atsEnabled||!allowed||Boolean(data?.permissions.superadmin)||agencyAccess.workspace===workspaceId;
   const laboratory = canUseTool(data, workspaceId, "microtalento", "laboratory");
   const reliability = canUseTool(data, workspaceId, "microtalento", "reliability");
   const administrator = Boolean(data?.permissions.superadmin || data?.organizations.some(org => org.role === "institution_admin"));
-  const sections = microtalentoSections.filter(section => section.id === "laboratory" ? laboratory : section.id === "reliability" ? reliability : section.id === "team" ? administrator : allowed);
+  const sections = microtalentoSections.filter(section => section.id === "agency" ? agencyAllowed : section.id === "laboratory" ? laboratory : section.id === "reliability" ? reliability : section.id === "team" ? administrator : legacyAllowed);
   const selected = query.get("seccion");
   const active={workspace:workspaceId,module:"microtalento",tool:selected ? microtalentoSection(selected) : sections[0]?.id ?? "configure"};
   const sectionAllowed=sections.some(section=>section.id===active.tool);
   const modules=data?.modules.filter(module=>module.id==="microtalento" && allowed)??[];
   const activeModule=modules[0];
   const workspace = data?.workspaces.find((space) => space.id === workspaceId);
-  const navigationReady=Boolean(data&&!loading&&(!data.workspaces.length||workspaceId));
+  const navigationReady=Boolean(data&&!loading&&(!data.workspaces.length||workspaceId)&&agencyReady);
   const organization = data?.organizations.find(
     (org) => org.id === workspace?.organization_id,
   );
@@ -214,7 +225,8 @@ function ProfessionalWorkbench() {
               </p>
             </div>
             <nav aria-label="Herramientas de tu espacio">
-              {allowed &&
+              {agencyAllowed&&<button type="button" aria-pressed={active.tool==='agency'} onClick={()=>selectTool('agency')}>Agencia y reclutamiento</button>}
+              {legacyAllowed &&
                 tools.map((tool) => (
                   <button
                     type="button"
@@ -282,7 +294,7 @@ function ProfessionalWorkbench() {
               <div className={styles.empty}><h3>Tu cuenta ya está lista.</h3><p>Todavía no dispones de accesos habilitados en este espacio. Tu administrador puede asignarte las herramientas correspondientes.</p><button className="preview-secondary" onClick={()=>void reload()}>Actualizar mis accesos</button><Link href="/micro-id">Revisar mi cuenta</Link></div>
             ) : !sectionAllowed ? (
               <div className={styles.empty}><h3>Acceso restringido.</h3><p>Tu cuenta no tiene permisos para esta sección.</p><button className="preview-secondary" onClick={()=>selectTool(sections[0].id)}>Volver a mis herramientas</button></div>
-            ) : active.tool === "laboratory" && laboratory ? <Laboratory key={data?.permissions.superadmin?"root":workspaceId}/> : active.tool === "reliability" && reliability ? <Reliability /> : active.tool === "team" && administrator ? (
+            ) : active.tool === 'agency'&&agencyAllowed ? <Agency key={workspaceId}/> : active.tool === "laboratory" && laboratory ? <Laboratory key={data?.permissions.superadmin?"root":workspaceId}/> : active.tool === "reliability" && reliability ? <Reliability /> : active.tool === "team" && administrator ? (
               <Admin embedded initialTab="users" returnHref="/microtalento" />
             ) : !allowed ? (
               <div className={styles.empty}>
