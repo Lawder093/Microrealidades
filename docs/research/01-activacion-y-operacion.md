@@ -13,6 +13,8 @@ Implementación local en `feature/psychometric-research-lab`. No se han ejecutad
    - [202612230004_research_integrity.sql](../../supabase/migrations/202612230004_research_integrity.sql).
 Los archivos son transaccionales. El cuarto reemplaza políticas de las tablas nuevas del laboratorio; no borra tablas ni filas de candidatos. Un aviso genérico del editor SQL no sustituye la revisión del archivo: no desactivar RLS para omitirlo. Las comprobaciones posteriores muestran el estado efectivo de RLS y privilegios.
 
+En la publicación conjunta con AEC, aplicar después de sus dos migraciones `202612290001_research_aec_execute_permissions.sql`. Revoca también las concesiones directas que Supabase puede heredar de sus privilegios predeterminados y vuelve a conceder únicamente las RPC administrativas autorizadas. La participación y las sesiones de visitantes quedan reservadas a `service_role`. No activar los módulos sin comprobar estos permisos efectivos; retirar `PUBLIC` y `anon` por sí solo no elimina una concesión independiente a `authenticated`.
+
 4. Ejecutar [01_verificar.sql](../../supabase/setup/research/01_verificar.sql). Todas las tablas nuevas deben tener RLS y el bucket debe ser privado. `anon` y `authenticated` no deben poder ejecutar la función privilegiada de participación ni escribir directamente en las tablas.
 5. Configurar las variables existentes de Supabase para ese entorno, con las claves administrativas exclusivamente en servidor. Las claves del gateway de QA no son credenciales válidas para un despliegue.
 
