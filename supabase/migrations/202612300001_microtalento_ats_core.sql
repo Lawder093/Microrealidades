@@ -47,8 +47,24 @@ create function public.micro_ats_immutable()returns trigger language plpgsql set
 create trigger ats_profile_immutable before update or delete on public.micro_ats_profile_versions for each row execute function public.micro_ats_immutable();
 create trigger ats_template_immutable before update or delete on public.micro_ats_template_versions for each row execute function public.micro_ats_immutable();
 create trigger ats_event_immutable before update or delete on public.micro_ats_events for each row execute function public.micro_ats_immutable();
+-- Declaraciones explícitas para que Supabase Studio verifique RLS antes de ejecutar.
+alter table public.micro_ats_settings enable row level security;
+alter table public.micro_ats_workspace_roles enable row level security;
+alter table public.micro_ats_clients enable row level security;
+alter table public.micro_ats_members enable row level security;
+alter table public.micro_ats_templates enable row level security;
+alter table public.micro_ats_template_versions enable row level security;
+alter table public.micro_ats_vacancies enable row level security;
+alter table public.micro_ats_profile_versions enable row level security;
+alter table public.micro_ats_candidates enable row level security;
+alter table public.micro_ats_applications enable row level security;
+alter table public.micro_ats_records enable row level security;
+alter table public.micro_ats_hires enable row level security;
+alter table public.micro_ats_documents enable row level security;
+alter table public.micro_ats_events enable row level security;
+alter table public.micro_ats_rate enable row level security;
+alter table public.micro_ats_lead_requests enable row level security;
 do $$declare t text;begin foreach t in array array['settings','workspace_roles','clients','members','templates','template_versions','vacancies','profile_versions','candidates','applications','records','hires','documents','events','rate','lead_requests'] loop
- execute format('alter table public.micro_ats_%I enable row level security',t);
  execute format('revoke all on public.micro_ats_%I from public,anon,authenticated',t);
  execute format('grant all on public.micro_ats_%I to service_role',t);
  if t not in ('rate','lead_requests')then execute format('grant select on public.micro_ats_%I to authenticated',t);end if;
